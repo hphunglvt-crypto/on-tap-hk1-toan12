@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Đề Ôn Tập HK I Toán 12</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<style>
+:root{
+  --bg:#eef3f2; --card:#fbfdfc; --ink:#13303d; --mute:#5a727c; --line:#cfdcdc; --grid:#e3ecea;
+  --accent:#0a6a86; --accent-ink:#ffffff; --warn:#c76a12;
+  --good:#1f7a43; --good-bg:#dff2e6; --bad:#b3261e; --bad-bg:#fbe4e1; --pick:#e2f1f6;
+  --sans:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --math:"Source Serif 4","Times New Roman",Georgia,serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1b21; --card:#15262e; --ink:#e3eef0; --mute:#97b0b8; --line:#2a424c; --grid:#1a2d35;
+  --accent:#4cc3e3; --accent-ink:#06222b; --warn:#f0a04b;
+  --good:#7ddc9f; --good-bg:#17382a; --bad:#ff9a91; --bad-bg:#43211e; --pick:#1b3945; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1b21; --card:#15262e; --ink:#e3eef0; --mute:#97b0b8; --line:#2a424c; --grid:#1a2d35;
+  --accent:#4cc3e3; --accent-ink:#06222b; --warn:#f0a04b;
+  --good:#7ddc9f; --good-bg:#17382a; --bad:#ff9a91; --bad-bg:#43211e; --pick:#1b3945; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:16px/1.6 var(--sans);color:var(--ink);background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;min-height:100vh;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 56px}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{margin:0;font-size:1.55em;line-height:1.2;text-wrap:balance;letter-spacing:-.01em}
+h2{margin:0;font-size:1.1em;text-wrap:balance}
+h2 small{color:var(--mute);font-weight:500}
+p{margin:0}
+.sub{color:var(--mute);font-size:.9em;margin-top:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-width:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--card);padding:9px 16px;border-radius:8px;font-weight:600}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mf,.qt,.opt span,.st{font-family:var(--math);font-size:1.07em}
+.vec{position:relative;display:inline-block;font-family:var(--math);font-style:italic;font-weight:600;line-height:1;margin-top:.5em}
+.vec::before{content:"→";position:absolute;left:0;right:0;top:-.95em;text-align:center;font-style:normal;font-size:.8em;line-height:1;font-family:var(--sans)}
+sub{font-size:.7em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.3;margin:0 .15em;font-size:.95em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .25em}
+.fr>span:last-child{padding:0 .25em}
+.tw{overflow-x:auto;margin:.5em 0;max-width:100%}
+table.tk,table.bbt,table.mx{border-collapse:collapse;font-family:var(--math)}
+table.tk th,table.tk td,table.bbt th,table.bbt td{border:1px solid var(--line);padding:4px 12px;text-align:center;white-space:nowrap}
+table.tk th,table.bbt th{background:var(--grid);font-weight:600}
+table.bbt{margin:.6em 0;display:block;overflow-x:auto;max-width:100%}
+table.bbt td{min-width:3.2em}
+/* matrix on home */
+table.mx{width:100%;font-family:var(--sans);font-size:.86em}
+table.mx th,table.mx td{border:1px solid var(--line);padding:5px 8px;text-align:center}
+table.mx th:first-child,table.mx td:first-child{text-align:left}
+table.mx thead th{background:var(--grid)}
+table.mx tfoot td{font-weight:700}
+.mxw{overflow-x:auto}
+.mxs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.mxs h3{margin:0 0 6px;font-size:.95em}
+/* exam */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.chip{font-size:.88em;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);white-space:nowrap}
+.chip b{font-variant-numeric:tabular-nums}
+.chip.low{border-color:var(--bad);color:var(--bad)}
+.part{display:flex;flex-direction:column;gap:12px}
+.part>.note{color:var(--mute);font-size:.9em}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.q h3{margin:0;font-size:.95em;color:var(--accent)}
+.qt{line-height:1.9}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:620px){.opts{grid-template-columns:1fr}}
+.opt{position:relative;display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;min-width:0;background:var(--card)}
+.opt:hover{border-color:var(--accent)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt .k{flex:none;width:1.7em;height:1.7em;border-radius:50%;border:1.5px solid var(--mute);display:grid;place-items:center;font:600 .8em var(--sans);color:var(--mute)}
+.opt span:last-child{min-width:0;overflow-wrap:anywhere;line-height:1.9}
+.opt:has(input:checked){background:var(--pick);border-color:var(--accent)}
+.opt:has(input:checked) .k{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.opt:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.opt.ok{background:var(--good-bg);border-color:var(--good)}
+.opt.no{background:var(--bad-bg);border-color:var(--bad)}
+.sts{display:flex;flex-direction:column;gap:8px}
+.s{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+@media (max-width:560px){.s{grid-template-columns:auto 1fr}.s .tf{grid-column:1/-1}}
+.s .l{font-weight:700;color:var(--accent);font-family:var(--sans)}
+.st{min-width:0;overflow-wrap:anywhere;line-height:1.9}
+.tf{display:flex;gap:6px}
+.tf label{position:relative}
+.tf input{position:absolute;opacity:0;pointer-events:none}
+.tf span{display:block;min-width:4.4em;text-align:center;border:1px solid var(--line);border-radius:8px;padding:5px 12px;cursor:pointer;font-weight:600;font-size:.9em;background:var(--card)}
+.tf input:checked+span{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tf input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.sa{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sa input{font:600 1.05em var(--sans);width:12em;max-width:100%;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.sa input:focus{border-color:var(--accent);outline:none}
+.banner{border:1.5px solid var(--warn);background:var(--card);border-radius:12px;padding:12px 16px}
+/* result */
+.score{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.big{font-size:2.8em;font-weight:700;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.sums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.sums div{border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:flex;flex-direction:column}
+.sums b{font-size:1.15em;font-variant-numeric:tabular-nums}.sums span{color:var(--mute);font-size:.82em}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:.72em;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);font-weight:600}
+.tag.NB{color:var(--good)}.tag.TH{color:var(--warn)}.tag.VD{color:var(--bad)}
+.verdict{font-weight:700;font-size:.9em}
+.verdict.ok{color:var(--good)}.verdict.no{color:var(--bad)}
+.why{border-left:3px solid var(--accent);padding:6px 12px;background:var(--grid);border-radius:0 8px 8px 0;font-family:var(--math);line-height:1.9;font-size:1.02em}
+.rs{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.hist{display:flex;flex-direction:column;gap:6px;font-size:.9em}
+.hist div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:4px 0}
+.chk{display:flex;gap:8px;align-items:center;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+ <!-- HOME -->
+ <section id="home" class="part">
+  <div><h1>Đề ôn tập học kì I – Toán 12</h1><p class="sub">Tạo đề ngẫu nhiên theo ma trận đề thi: 3 phần, 22 câu, thang điểm 10 · Chương trình Toán 12 học kì I</p></div>
+  <div class="card" style="display:flex;flex-direction:column;gap:12px">
+   <h2>Cấu trúc đề</h2>
+   <div class="mxs" id="matrix"></div>
+   <p class="sub">NB: nhận biết · TH: thông hiểu · VD: vận dụng. Mỗi lần bấm “Tạo đề” sẽ cho một đề mới, số liệu khác nhau nhưng cùng cấu trúc ma trận.</p>
+  </div>
+  <div class="card" style="display:flex;flex-direction:column;gap:12px">
+   <label class="chk"><input type="checkbox" id="timed" checked> <span>Tính giờ làm bài: 90 phút (tự động nộp khi hết giờ)</span></label>
+   <div class="row"><button class="btn primary" id="btnStart" type="button">Tạo đề và bắt đầu làm bài</button></div>
+  </div>
+  <div class="card" id="histBox" hidden><h2>Kết quả gần đây trên thiết bị này</h2><div class="hist" id="hist"></div></div>
+ </section>
+
+ <!-- EXAM -->
+ <section id="exam" hidden class="part">
+  <div class="bar">
+   <div class="row"><span class="chip" id="chipTime">⏱ <b id="clock">90:00</b></span><span class="chip">Đã làm <b id="done">0</b>/22</span></div>
+   <button class="btn primary" id="btnSubmit" type="button">Nộp bài</button>
+  </div>
+  <div class="banner" id="warn" hidden>
+   <p id="warnTxt"></p>
+   <div class="row" style="margin-top:8px"><button class="btn" id="btnKeep" type="button">Tiếp tục làm bài</button><button class="btn primary" id="btnForce" type="button">Nộp bài luôn</button></div>
+  </div>
+  <div id="paper" class="part"></div>
+  <div class="row"><button class="btn primary" id="btnSubmit2" type="button">Nộp bài</button></div>
+ </section>
+
+ <!-- RESULT -->
+ <section id="result" hidden class="part">
+  <div class="card">
+   <div class="score"><div><div class="sub">Điểm của bạn</div><div class="big" id="total">0</div></div><div id="rmsg" style="flex:1;min-width:200px"></div></div>
+   <div class="sums" id="sums"></div>
+  </div>
+  <div class="card"><h2 style="margin-bottom:8px">Phân tích theo chủ đề và mức độ</h2><div class="mxw"><table class="mx" id="anaTopic"></table></div><div class="mxw" style="margin-top:12px"><table class="mx" id="anaLvl"></table></div><p class="sub" style="margin-top:6px">Tính theo số ý/câu làm đúng (mỗi câu trắc nghiệm, mỗi ý đúng–sai và mỗi câu trả lời ngắn là một đơn vị).</p></div>
+  <div class="row"><button class="btn primary" id="btnNew" type="button">Tạo đề mới</button><button class="btn" id="btnRetry" type="button">Làm lại đề này</button><button class="btn" id="btnHome" type="button">Về trang đầu</button><label class="chk"><input type="checkbox" id="onlyWrong"> <span>Chỉ xem câu chưa đúng hoàn toàn</span></label></div>
+  <div id="review" class="part"></div>
+ </section>
+</div>
+
+<script>
+const ri=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const nz=(a,b)=>{let v;do v=ri(a,b);while(v===0);return v};
+const pick=a=>a[ri(0,a.length-1)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const N=x=>x<0?'−'+(-x):''+x;
+const PR=x=>x<0?'('+N(x)+')':''+x;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const R=(n,d=1)=>{const g=gcd(n,d)||1;n/=g;d/=g;if(d<0){n=-n;d=-d}return[n,d]};
+const cf=a=>a===1?'':a===-1?'−':N(a);
+const sg=()=>pick([-1,1]);
+const fr=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const frS=(n,d)=>{const r=R(n,d);return r[1]===1?N(r[0]):`${r[0]<0?'−':''}${fr(Math.abs(r[0]),r[1])}`};
+function sq(n){if(n<=0)return '0';let k=1,m=n;for(let f=Math.floor(Math.sqrt(n));f>1;f--){if(n%(f*f)===0){k=f;m=n/(f*f);break}}if(m===1)return ''+k;return (k>1?k:'')+'√'+m}
+const V=s=>`<span class="vec">${s}</span>`;
+const P3=(x,y,z)=>`(${N(x)}; ${N(y)}; ${N(z)})`;
+const PT3=(n,p)=>`${n}${P3(p[0],p[1],p[2])}`;
+const dot3=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2];
+const cross3=(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]];
+const add3=(p,q)=>[p[0]+q[0],p[1]+q[1],p[2]+q[2]];
+const sub3=(p,q)=>[p[0]-q[0],p[1]-q[1],p[2]-q[2]];
+const mul3=(k,p)=>[k*p[0],k*p[1],k*p[2]];
+const zero3=p=>p[0]===0&&p[1]===0&&p[2]===0;
+const par3=(p,q)=>zero3(cross3(p,q));
+const g3=a=>a.reduce((g,v)=>gcd(g,Math.abs(v)),0)||1;
+const rp3=(m=5)=>[ri(-m,m),ri(-m,m),ri(-m,m)];
+const len2=p=>dot3(p,p);
+const TR3=[[1,2,2,3],[2,1,2,3],[2,2,1,3],[2,3,6,7],[3,2,6,7],[6,2,3,7],[2,6,3,7],[1,4,8,9],[4,4,7,9],[8,4,1,9],[2,6,9,11],[3,4,12,13]];
+const nrm=()=>{const t=pick(TR3);return{n:[t[0]*sg(),t[1]*sg(),t[2]*sg()],len:t[3]}};
+const TR2=[[3,4,5],[4,3,5],[6,8,10],[5,12,13],[8,6,10]];
+
+/* ---- mặt phẳng ---- */
+function planeS(a,b,c,d){
+  const t=[[a,'x'],[b,'y'],[c,'z']].filter(([k])=>k!==0);
+  let o='';
+  t.forEach(([k,v],i)=>{const ab=Math.abs(k);o+=(i===0?(k<0?'−':''):(k<0?' − ':' + '))+(ab===1?'':ab)+v});
+  if(d!==0)o+=(d<0?' − ':' + ')+Math.abs(d);
+  return o+' = 0';
+}
+function normPl(a,b,c,d){const g=g3([a,b,c,d]);let v=[a,b,c,d].map(x=>x/g);const f=v.find(x=>x!==0);if(f<0)v=v.map(x=>-x);return v.join(',')}
+function planeOpts(c,ws){
+  const seen=new Set([normPl(...c)]),w=[];
+  for(const x of ws){if(zero3(x.slice(0,3)))continue;const k=normPl(...x);if(!seen.has(k)){seen.add(k);w.push(planeS(...x))}}
+  return{correct:planeS(...c),wrongs:w};
+}
+const padPl=c=>()=>{for(let i=0;i<30;i++){const x=c.map(v=>v+ri(-2,2));if(!zero3(x.slice(0,3))&&normPl(...x)!==normPl(...c))return planeS(...x)}return planeS(c[0]+1,c[1],c[2],c[3]+1)};
+function vecOpts(c,ws){
+  const w=[];for(const x of ws){if(zero3(x)||par3(x,c))continue;const s=P3(...x);if(!w.includes(s))w.push(s)}
+  return{correct:P3(...c),wrongs:w};
+}
+const padVec=c=>()=>{for(let i=0;i<30;i++){const x=c.map(v=>v+ri(-2,2));if(!zero3(x)&&!par3(x,c))return P3(...x)}return P3(c[0]+1,c[1],c[2]+2)};
+
+/* ---- đường thẳng ---- */
+function comp(v,m,u){
+  let s='';
+  if(m!==0)s+=N(m);
+  if(u!==0){const a=Math.abs(u),t=(a===1?'':a)+'t';s+=s?(u<0?' − ':' + ')+t:(u<0?'−':'')+t}
+  if(s==='')s='0';
+  return `${v} = ${s}`;
+}
+const sysH=(M,u)=>`<span class="sys"><span>${comp('x',M[0],u[0])}</span><span>${comp('y',M[1],u[1])}</span><span>${comp('z',M[2],u[2])}</span></span>`;
+const sameLine=(M1,u1,M2,u2)=>par3(u1,u2)&&par3(sub3(M2,M1),u1);
+function lineOpts(c,ws){
+  const w=[],used=[c];
+  for(const x of ws){if(zero3(x[1]))continue;if(used.some(y=>sameLine(y[0],y[1],x[0],x[1])))continue;used.push(x);w.push(sysH(x[0],x[1]))}
+  return{correct:sysH(c[0],c[1]),wrongs:w};
+}
+const padLine=c=>()=>{for(let i=0;i<30;i++){const M=c[0].map(v=>v+ri(-2,2)),u=c[1].map(v=>v+ri(-1,1));if(!zero3(u)&&!sameLine(c[0],c[1],M,u))return sysH(M,u)}return sysH(add3(c[0],[1,2,3]),c[1])};
+
+/* ---- mặt cầu ---- */
+const sqT=(v,a)=>a===0?`${v}²`:`(${v} ${a<0?'+':'−'} ${Math.abs(a)})²`;
+const sphS=(I,r2)=>`${sqT('x',I[0])} + ${sqT('y',I[1])} + ${sqT('z',I[2])} = ${r2}`;
+const sphX=(I,d)=>{
+  let o='x² + y² + z²';
+  [[I[0],'x'],[I[1],'y'],[I[2],'z']].forEach(([a,v])=>{if(a!==0){const k=-2*a,ab=Math.abs(k);o+=(k<0?' − ':' + ')+(ab===1?'':ab)+v}});
+  if(d!==0)o+=(d<0?' − ':' + ')+Math.abs(d);
+  return o+' = 0';
+};
+const ctr=(I)=>`I${P3(...I)}`;
+
+const planeM=(a,b,d)=>{let o='';[[a,'x'],[b,'y']].filter(([k])=>k!==0).forEach(([k,v],i)=>{const ab=Math.abs(k);o+=(i===0?(k<0?'−':''):(k<0?' − ':' + '))+(ab===1?'':ab)+v});o+=(o?' + ':'')+'mz';if(d!==0)o+=(d<0?' − ':' + ')+Math.abs(d);return o+' = 0'};
+const sysZm=(M,u1,u2)=>`<span class="sys"><span>${comp('x',M[0],u1)}</span><span>${comp('y',M[1],u2)}</span><span>z = ${M[2]!==0?N(M[2])+' + ':''}mt</span></span>`;
+
+/* ================= Bộ sinh đề thi HK I Toán 12 ================= */
+const NI='−∞',PI='+∞';
+const nzv=m=>[nz(-m,m),nz(-m,m),nz(-m,m)];
+const dc=(x,k)=>N(Number(x.toFixed(k))).replace('.',',');
+const okR=(x,k)=>{const m=Math.abs(x)*Math.pow(10,k);const f=m-Math.floor(m);return Math.abs(f-.5)>.04};
+const E=v=>typeof v==='number'?N(v):v;
+const iv=(a,b)=>`(${E(a)}; ${E(b)})`;
+function polyS(c,v='x'){const n=c.length-1;let o='';c.forEach((k,i)=>{const p=n-i;if(!k)return;const ab=Math.abs(k);const t=(p>0&&ab===1?'':ab)+(p===0?'':p===1?v:`${v}<sup>${p}</sup>`);o+=(o===''?(k<0?'−':''):(k<0?' − ':' + '))+t});return o||'0'}
+const nm=s=>String(s).replace(/(^|[\s(])-(?=\d)/g,'$1−');
+function build(spec){
+  {const pd=spec.pad;spec.correct=nm(spec.correct);spec.wrongs=spec.wrongs.map(nm);spec.pad=()=>nm(pd())}
+  const seen=new Set([spec.correct]);let w=[];
+  for(const x of spec.wrongs){if(!seen.has(x)){seen.add(x);w.push(x)}}
+  w=shuffle(w).slice(0,3);
+  let t=0;while(w.length<3&&t++<400){const x=spec.pad();if(!seen.has(x)){seen.add(x);w.push(x)}}
+  const opts=shuffle([spec.correct,...w]);
+  return{...spec,opts,ans:opts.indexOf(spec.correct)};
+}
+const numOpts=(v,extra=[])=>{const w=[v+1,v-1,v+2,v-2,-v,v*2,...extra].filter(x=>x!==v);return w};
+const sgn=t=>t?1:-1;
+const dPick=(v)=>v+pick([-3,-2,-1,1,2,3]);
+
+/* ---------- Khảo sát hàm số ---------- */
+function cubicCtx(){
+  let x1,x2;do{x1=ri(-3,2);x2=x1+ri(1,4)}while(x2>4);
+  const s=sg(),S=x1+x2,P=x1*x2,d0=ri(-5,5);
+  const co=[2*s,-3*S*s,6*P*s,d0];
+  const f=x=>co[0]*x**3+co[1]*x*x+co[2]*x+co[3];
+  const xmax=s===1?x1:x2,xmin=s===1?x2:x1;
+  return{kind:'cubic',co,f,x1,x2,s,S,P,d0,xmax,xmin,fmax:f(xmax),fmin:f(xmin),str:polyS(co),
+    der:polyS([3*co[0],2*co[1],co[2]])};
+}
+const incI=c=>c.s===1?[iv(NI,c.x1),iv(c.x2,PI)]:[iv(c.x1,c.x2)];
+const decI=c=>c.s===1?[iv(c.x1,c.x2)]:[iv(NI,c.x1),iv(c.x2,PI)];
+const extOn=(c,p,q)=>{const v=[p,q,c.x1,c.x2].filter(x=>x>=p&&x<=q).map(c.f);return{mx:Math.max(...v),mn:Math.min(...v),v}};
+function bbt(c){const up=c.s===1,{x1,x2,f}=c;
+  const row=(l,cells)=>`<tr><th>${l}</th>${cells.map(t=>`<td>${t}</td>`).join('')}</tr>`;
+  return `<table class="bbt">`+row('x',[NI,'',N(x1),'',N(x2),'',PI])+row('y′',['',up?'+':'−','0',up?'−':'+','0',up?'+':'−',''])+row('y',[up?NI:PI,up?'↗':'↘',N(f(x1)),up?'↘':'↗',N(f(x2)),up?'↗':'↘',up?PI:NI])+`</table>`}
+const whyMono=c=>`y′ = ${c.der} = ${c.s===1?'':'−'}6(x ${c.x1<0?'+':'−'} ${Math.abs(c.x1)||'0'})(x ${c.x2<0?'+':'−'} ${Math.abs(c.x2)||'0'}); y′ = 0 ⇔ x = ${N(c.x1)} hoặc x = ${N(c.x2)}. Hàm số đồng biến trên ${incI(c).join(' và ')}, nghịch biến trên ${decI(c).join(' và ')}.`.replace('(x − 0)','x').replace('(x + 0)','x');
+function homCtx(){
+  let a,b,d;do{a=nz(-3,3);d=nz(-4,4);b=ri(-4,4)}while(a*d-b===0);
+  const D=a*d-b,f=x=>(a*x+b)/(x+d);
+  return{kind:'hom',a,b,d,D,f,xp:-d,str:`${fr(polyS([a,b]),polyS([1,d]))}`,
+    num:x=>frS(a*x+b,x+d)};
+}
+function homInterval(c){const left=Math.random()<.5;let p,q;if(left){q=c.xp-1;p=q-ri(1,3)}else{p=c.xp+1;q=p+ri(1,3)}return[p,q]}
+const gridExt=(f,p,q)=>{let mx=-1e18,mn=1e18;for(let i=0;i<=4000;i++){const x=p+(q-p)*i/4000,y=f(x);if(y>mx)mx=y;if(y<mn)mn=y}return{mx,mn}};
+
+const KSdsC={
+ NB:[
+  (c,t)=>{const s=t?pick(incI(c)):pick(decI(c));return{t:`Hàm số đồng biến trên khoảng ${s}.`,why:whyMono(c)}},
+  (c,t)=>({t:`Hàm số đạt cực đại tại x = ${N(t?c.xmax:c.xmin)}.`,why:`${whyMono(c)} Hàm số đạt cực đại tại x = ${N(c.xmax)} và cực tiểu tại x = ${N(c.xmin)}.`}),
+  (c,t)=>({t:`Giá trị cực tiểu của hàm số bằng ${N(t?c.fmin:c.fmax)}.`,why:`Cực tiểu tại x = ${N(c.xmin)}: y = ${N(c.fmin)}; cực đại tại x = ${N(c.xmax)}: y = ${N(c.fmax)}.`}),
+  (c,t)=>({t:`Đồ thị hàm số cắt trục tung tại điểm có tung độ bằng ${N(t?c.d0:c.d0+pick([-2,-1,1,2]))}.`,why:`Cho x = 0 ⇒ y = ${N(c.d0)}.`}),
+  (c,t)=>({t:`Điểm cực tiểu của đồ thị hàm số là ${t?`(${N(c.xmin)}; ${N(c.fmin)})`:`(${N(c.xmin)}; ${N(c.fmax)})`}.`,why:`Điểm cực tiểu của đồ thị là (${N(c.xmin)}; ${N(c.fmin)}).`})
+ ],
+ TH:[
+  (c,t)=>{const p=c.x1-ri(1,2),q=c.x2+ri(0,1),e=extOn(c,p,q);const w=e.v.filter(x=>x!==e.mx);const val=t?e.mx:(w.length?pick(w):e.mx+2);
+    return{t:`Giá trị lớn nhất của hàm số trên đoạn [${N(p)}; ${N(q)}] bằng ${N(val)}.`,why:`So sánh y(${N(p)}), y(${N(q)}), y(${N(c.x1)}), y(${N(c.x2)}) = ${e.v.map(N).join('; ')}. Giá trị lớn nhất là ${N(e.mx)}.`,ck:()=>Math.abs(gridExt(c.f,p,q).mx-val)<1e-3===t}},
+  (c,t)=>{const p=c.x1-ri(1,2),q=c.x2+ri(0,1),e=extOn(c,p,q);const w=e.v.filter(x=>x!==e.mn);const val=t?e.mn:(w.length?pick(w):e.mn-2);
+    return{t:`Giá trị nhỏ nhất của hàm số trên đoạn [${N(p)}; ${N(q)}] bằng ${N(val)}.`,why:`So sánh y(${N(p)}), y(${N(q)}), y(${N(c.x1)}), y(${N(c.x2)}) = ${e.v.map(N).join('; ')}. Giá trị nhỏ nhất là ${N(e.mn)}.`,ck:()=>Math.abs(gridExt(c.f,p,q).mn-val)<1e-3===t}},
+  (c,t)=>({t:`Tổng giá trị cực đại và giá trị cực tiểu của hàm số bằng ${N(t?c.fmax+c.fmin:dPick(c.fmax+c.fmin))}.`,why:`y<sub>CĐ</sub> + y<sub>CT</sub> = ${N(c.fmax)} + ${PR(c.fmin)} = ${N(c.fmax+c.fmin)}.`}),
+  (c,t)=>{const k=t?c.fmin+ri(1,c.fmax-c.fmin-1):c.fmax+ri(1,3);return{t:`Phương trình f(x) = ${N(k)} có ba nghiệm phân biệt.`,why:`Phương trình có ba nghiệm phân biệt ⇔ ${N(c.fmin)} < ${N(k)} < ${N(c.fmax)}. ${t?'Điều kiện thỏa mãn.':'Điều kiện không thỏa mãn.'}`}},
+  (c,t)=>{let s;if(c.s===1)s=t?iv(c.x1,c.x2):iv(c.x1-1,c.x2);else s=t?iv(c.x2,PI):iv(c.x1,PI);return{t:`Hàm số nghịch biến trên khoảng ${s}.`,why:whyMono(c)}}
+ ]};
+const KSdsH={
+ NB:[
+  (c,t)=>({t:`Đồ thị hàm số có tiệm cận đứng là đường thẳng x = ${N(t?c.xp:-c.xp)}.`,why:`Mẫu bằng 0 khi x = ${N(c.xp)}, tử khác 0 tại đó nên tiệm cận đứng là x = ${N(c.xp)}.`}),
+  (c,t)=>({t:`Đồ thị hàm số có tiệm cận ngang là đường thẳng y = ${N(t?c.a:c.a+pick([-1,1,2]))}.`,why:`lim<sub>x→±∞</sub> y = ${N(c.a)} nên tiệm cận ngang là y = ${N(c.a)}.`}),
+  (c,t)=>{const inc=c.D>0;const w=t?inc:!inc;return{t:`Hàm số ${w?'đồng biến':'nghịch biến'} trên từng khoảng xác định của nó.`,why:`y′ = ${fr(N(c.D),'(x '+(c.d<0?'−':'+')+' '+Math.abs(c.d)+')<sup>2</sup>')} ${c.D>0?'> 0':'< 0'} với mọi x ≠ ${N(c.xp)} nên hàm số ${inc?'đồng biến':'nghịch biến'} trên từng khoảng xác định.`}},
+  (c,t)=>{const r=R(-c.b,c.a),r2=c.b===0?R(1,c.a):R(c.b,c.a);const v=t?r:r2;return{t:`Đồ thị hàm số cắt trục hoành tại điểm có hoành độ ${frS(v[0],v[1])}.`,why:`y = 0 ⇔ ${polyS([c.a,c.b])} = 0 ⇔ x = ${frS(r[0],r[1])}.`}},
+  (c,t)=>{const r=R(c.b,c.d),r2=R(c.b+(c.b===0?1:-c.b*0)+ (c.b===0?0:1),c.d);const v=t?r:r2;return{t:`Đồ thị hàm số cắt trục tung tại điểm có tung độ ${frS(v[0],v[1])}.`,why:`x = 0 ⇒ y = ${frS(c.b,c.d)}.`}}
+ ],
+ TH:[
+  (c,t)=>{const[p,q]=homInterval(c);const v=gridExt(c.f,p,q);const tr=v.mx,wrong=c.D>0?c.f(p):c.f(q);const val=t?R(...(c.D>0?[c.a*q+c.b,q+c.d]:[c.a*p+c.b,p+c.d])):R(...(c.D>0?[c.a*p+c.b,p+c.d]:[c.a*q+c.b,q+c.d]));
+    return{t:`Giá trị lớn nhất của hàm số trên đoạn [${N(p)}; ${N(q)}] bằng ${frS(val[0],val[1])}.`,why:`Hàm số ${c.D>0?'đồng biến':'nghịch biến'} trên [${N(p)}; ${N(q)}] nên giá trị lớn nhất là y(${N(c.D>0?q:p)}) = ${c.num(c.D>0?q:p)}.`,ck:()=>Math.abs(tr-val[0]/val[1])<1e-3===t}},
+  (c,t)=>{const[p,q]=homInterval(c);const v=gridExt(c.f,p,q);const val=t?R(...(c.D>0?[c.a*p+c.b,p+c.d]:[c.a*q+c.b,q+c.d])):R(...(c.D>0?[c.a*q+c.b,q+c.d]:[c.a*p+c.b,p+c.d]));
+    return{t:`Giá trị nhỏ nhất của hàm số trên đoạn [${N(p)}; ${N(q)}] bằng ${frS(val[0],val[1])}.`,why:`Hàm số ${c.D>0?'đồng biến':'nghịch biến'} trên [${N(p)}; ${N(q)}] nên giá trị nhỏ nhất là y(${N(c.D>0?p:q)}) = ${c.num(c.D>0?p:q)}.`,ck:()=>Math.abs(v.mn-val[0]/val[1])<1e-3===t}},
+  (c,t)=>({t:`Phương trình f(x) = ${N(t?c.a:c.a+pick([-2,-1,1,2]))} vô nghiệm.`,why:`Hàm số nhận mọi giá trị khác ${N(c.a)} (giá trị của tiệm cận ngang) nên phương trình f(x) = k vô nghiệm khi và chỉ khi k = ${N(c.a)}.`})
+ ]};
+
+/* ---------- Vectơ trong không gian ---------- */
+function vecCtx(){
+  let A,B,C,u,v;
+  for(;;){
+    A=rp3(3);const e=nzv(2);B=add3(A,mul3(2,e));
+    C=[0,1,2].map(i=>{const cand=[];for(let x=-8;x<=8;x++)if((((A[i]+B[i]+x)%3)+3)%3===0&&(((B[i]+x)%2)+2)%2===0)cand.push(x);return pick(cand)});
+    if(!zero3(cross3(sub3(B,A),sub3(C,A))))break;
+  }
+  const t1=nrm(),t2=nrm();u=t1.n;v=t2.n;
+  const M=[0,1,2].map(i=>(A[i]+B[i])/2),G=[0,1,2].map(i=>(A[i]+B[i]+C[i])/3),Mbc=[0,1,2].map(i=>(B[i]+C[i])/2);
+  return{A,B,C,u,v,lu:t1.len,lv:t2.len,duv:dot3(u,v),M,G,Mbc,AB:sub3(B,A),AC:sub3(C,A)};
+}
+const VTds={
+ NB:[
+  (c,t)=>({t:`Vectơ ${V('AB')} có tọa độ là ${t?P3(...c.AB):P3(...sub3(c.A,c.B))}.`,why:`${V('AB')} = (x<sub>B</sub> − x<sub>A</sub>; y<sub>B</sub> − y<sub>A</sub>; z<sub>B</sub> − z<sub>A</sub>) = ${P3(...c.AB)}.`}),
+  (c,t)=>({t:`Trung điểm M của đoạn thẳng AB có tọa độ là ${t?P3(...c.M):P3(...add3(c.A,c.B))}.`,why:`M = ${P3(...c.M)} (lấy trung bình cộng từng tọa độ của A và B).`}),
+  (c,t)=>({t:`Trọng tâm G của tam giác ABC có tọa độ là ${t?P3(...c.G):P3(...[0,1,2].map(i=>c.A[i]+c.B[i]+c.C[i]))}.`,why:`G = ${P3(...c.G)} (trung bình cộng tọa độ ba đỉnh).`}),
+  (c,t)=>{const w=add3(c.u,mul3(2,c.v)),wf=sub3(c.u,mul3(2,c.v));return{t:`Vectơ ${V('u')} + 2${V('v')} có tọa độ là ${t?P3(...w):P3(...wf)}.`,why:`${V('u')} + 2${V('v')} = ${P3(...c.u)} + ${P3(...mul3(2,c.v))} = ${P3(...w)}.`}},
+  (c,t)=>({t:`Độ dài của vectơ ${V('u')} bằng ${t?c.lu:c.lu+pick([-1,1,2])}.`,why:`|${V('u')}| = √(${c.u.map(x=>PR(x)+'²').join(' + ')}) = √${len2(c.u)} = ${c.lu}.`}),
+  (c,t)=>({t:`Tích vô hướng ${V('u')} · ${V('v')} bằng ${N(t?c.duv:dPick(c.duv))}.`,why:`${V('u')} · ${V('v')} = ${PR(c.u[0])}·${PR(c.v[0])} + ${PR(c.u[1])}·${PR(c.v[1])} + ${PR(c.u[2])}·${PR(c.v[2])} = ${N(c.duv)}.`}),
+  (c,t)=>{const l=len2(c.AB.map((x,i)=>x-0)),bc=len2(sub3(c.C,c.B));return{t:`Độ dài đoạn thẳng BC bằng ${t?sq(bc):sq(bc+pick([-2,-1,1,2,3]))}.`,why:`${V('BC')} = ${P3(...sub3(c.C,c.B))} nên BC = √${bc} = ${sq(bc)}.`}}
+ ],
+ TH:[
+  (c,t)=>{const r=R(c.duv,c.lu*c.lv),r2=pick([R(-c.duv,c.lu*c.lv),R(c.duv+(c.duv===0?1:pick([-1,1])),c.lu*c.lv),R(c.duv,c.lu+c.lv)].filter(x=>x[0]!==r[0]||x[1]!==r[1])||[R(c.duv+1,c.lu*c.lv)]);const x=t?r:r2;
+    return{t:`Côsin của góc giữa hai vectơ ${V('u')} và ${V('v')} bằng ${frS(x[0],x[1])}.`,why:`cos(${V('u')}, ${V('v')}) = ${fr(V('u')+' · '+V('v'),'|'+V('u')+'|·|'+V('v')+'|')} = ${fr(N(c.duv),c.lu+'·'+c.lv)} = ${frS(r[0],r[1])}.`}},
+  (c,t)=>{const D=sub3(add3(c.A,c.C),c.B),Dw=sub3(add3(c.B,c.C),c.A);return{t:`Để tứ giác ABCD là hình bình hành thì tọa độ điểm D là ${t?P3(...D):P3(...Dw)}.`,why:`ABCD là hình bình hành ⇔ ${V('AD')} = ${V('BC')} ⇒ D = A + ${V('BC')} = ${P3(...D)}.`}},
+  (c,t)=>{let p,q,m0;let tries=0;do{p=nz(-3,3);q=nz(-3,3);m0=-(c.u[1]*p+c.u[2]*q)/c.u[0];tries++}while(!Number.isInteger(m0)&&tries<200);
+    if(!Number.isInteger(m0)){p=0;q=0;m0=0}
+    return{t:`Vectơ ${V('w')} = (m; ${N(p)}; ${N(q)}) vuông góc với ${V('u')} = ${P3(...c.u)} khi m = ${N(t?m0:m0+pick([-2,-1,1,2]))}.`,why:`${V('w')} ⊥ ${V('u')} ⇔ ${V('w')} · ${V('u')} = 0 ⇔ ${PR(c.u[0])}m + ${PR(c.u[1])}·${PR(p)} + ${PR(c.u[2])}·${PR(q)} = 0 ⇔ m = ${N(m0)}.`}},
+  (c,t)=>{const l=len2(sub3(c.Mbc,c.A));return{t:`Gọi M là trung điểm của BC. Độ dài đoạn thẳng AM bằng ${t?sq(l):sq(l+pick([-3,-2,-1,1,2,3]))}.`,why:`M = ${P3(...c.Mbc)}, ${V('AM')} = ${P3(...sub3(c.Mbc,c.A))} nên AM = √${l} = ${sq(l)}.`}}
+ ]};
+
+/* ---------- Mẫu số liệu ghép nhóm ---------- */
+const TKctxs=[
+ ['Thời gian đi từ nhà đến trường của các học sinh lớp 12A (đơn vị: phút)',[0,5],[5],'phút'],
+ ['Quãng đường chạy bộ buổi sáng của các thành viên một câu lạc bộ (đơn vị: km)',[0,2,4],[2],'km'],
+ ['Chiều cao của các cây bạch đàn trồng thử nghiệm (đơn vị: m)',[8,10],[2],'m'],
+ ['Điểm kiểm tra giữa kì của các học sinh khối 12 (thang điểm 100)',[0,10],[10],'điểm'],
+ ['Tuổi thọ của một loại bóng đèn (đơn vị: trăm giờ)',[10,20],[5,10],'trăm giờ'],
+ ['Số tiền điện tiêu thụ hằng tháng của các hộ dân trong một tổ dân phố (đơn vị: chục nghìn đồng)',[20,30],[10],'chục nghìn đồng']
+];
+function tkCtx(){
+  for(let tr=0;tr<400;tr++){
+    const [desc,s0s,ws,unit]=pick(TKctxs),w=pick(ws),s0=pick(s0s),k=5;
+    const fr_=[];for(let i=0;i<k;i++)fr_.push(ri(2,14));
+    const n=fr_.reduce((a,b)=>a+b,0);if(n<30||n>60)continue;
+    const mx=Math.max(...fr_);if(fr_.filter(x=>x===mx).length!==1)continue;
+    const lo=[...Array(k)].map((_,i)=>s0+i*w),mid=lo.map(x=>x+w/2);
+    const cum=[];fr_.reduce((a,b,i)=>(cum[i]=a+b),0);
+    const quart=p=>{const pos=n*p;let m=0;while(cum[m]<pos)m++;const prev=m?cum[m-1]:0;return{m,val:lo[m]+(pos-prev)/fr_[m]*w}};
+    const mean=fr_.reduce((a,f,i)=>a+f*mid[i],0)/n;
+    const mm=fr_.indexOf(mx),l=mm?fr_[mm-1]:0,r=mm<k-1?fr_[mm+1]:0,mode=lo[mm]+(mx-l)/((mx-l)+(mx-r))*w;
+    const q1=quart(.25),q2=quart(.5),q3=quart(.75);
+    if(![mean,q1.val,q2.val,q3.val,mode].every(x=>okR(x,1)))continue;
+    const cls=i=>`[${lo[i]}; ${lo[i]+w})`;
+    return{desc,unit,w,s0,k,f:fr_,n,lo,mid,cum,mean,mode,mm,q1,q2,q3,cls,
+      table:`<div class="tw"><table class="tk"><tr><th>Nhóm</th>${fr_.map((_,i)=>`<td>${cls(i)}</td>`).join('')}</tr><tr><th>Tần số</th>${fr_.map(x=>`<td>${x}</td>`).join('')}</tr></table></div>`};
+  }
+  throw new Error('tkCtx');
+}
+const tkShift=c=>pick([-1,1])*pick([.3,.5,.8,1.2])*c.w/2;
+const tkVal=(c,t,x)=>dc(t?x:x+tkShift(c),1);
+const tkCdfInv=(c,p)=>{let a=c.s0,b=c.s0+c.k*c.w;const F=x=>{let s=0;for(let i=0;i<c.k;i++){const l=c.lo[i],h=l+c.w;if(x>=h)s+=c.f[i];else if(x>l)s+=c.f[i]*(x-l)/c.w}return s/c.n};for(let i=0;i<80;i++){const m=(a+b)/2;if(F(m)<p)a=m;else b=m}return(a+b)/2};
+const TKds={
+ NB:[
+  (c,t)=>({t:`Cỡ mẫu của mẫu số liệu ghép nhóm trên là n = ${t?c.n:c.n+pick([-4,-3,-2,2,3,4])}.`,why:`n = ${c.f.join(' + ')} = ${c.n}.`}),
+  (c,t)=>{const o=pick([...Array(c.k).keys()].filter(i=>i!==c.mm));return{t:`Nhóm chứa mốt của mẫu số liệu là ${c.cls(t?c.mm:o)}.`,why:`Nhóm có tần số lớn nhất (${c.f[c.mm]}) là ${c.cls(c.mm)}, đó là nhóm chứa mốt.`}},
+  (c,t)=>{const i=ri(0,c.k-1);const x=t?c.mid[i]:c.lo[i]+(Math.random()<.5?0:c.w);return{t:`Giá trị đại diện của nhóm ${c.cls(i)} là ${dc(x,1)}.`,why:`Giá trị đại diện là trung bình cộng hai đầu mút: (${c.lo[i]} + ${c.lo[i]+c.w})/2 = ${dc(c.mid[i],1)}.`}}
+ ],
+ TH:[
+  (c,t)=>({t:`Số trung bình cộng của mẫu số liệu xấp xỉ ${tkVal(c,t,c.mean)} (làm tròn đến hàng phần mười).`,why:`x̄ = (${c.f.map((f,i)=>`${f}·${dc(c.mid[i],1)}`).join(' + ')}) / ${c.n} ≈ ${dc(c.mean,1)}.`,ck:()=>Math.abs(c.f.reduce((a,f,i)=>a+f*(c.lo[i]+c.w/2),0)/c.n-c.mean)<1e-9}),
+  (c,t)=>({t:`Trung vị của mẫu số liệu xấp xỉ ${tkVal(c,t,c.q2.val)} (làm tròn đến hàng phần mười).`,why:`n/2 = ${c.n/2} thuộc nhóm ${c.cls(c.q2.m)}. M<sub>e</sub> = ${c.lo[c.q2.m]} + (${c.n/2} − ${c.q2.m?c.cum[c.q2.m-1]:0})/${c.f[c.q2.m]}·${c.w} ≈ ${dc(c.q2.val,1)}.`,ck:()=>Math.abs(tkCdfInv(c,.5)-c.q2.val)<1e-6}),
+  (c,t)=>({t:`Tứ phân vị thứ nhất Q<sub>1</sub> của mẫu số liệu xấp xỉ ${tkVal(c,t,c.q1.val)} (làm tròn đến hàng phần mười).`,why:`n/4 = ${c.n/4} thuộc nhóm ${c.cls(c.q1.m)}. Q<sub>1</sub> = ${c.lo[c.q1.m]} + (${c.n/4} − ${c.q1.m?c.cum[c.q1.m-1]:0})/${c.f[c.q1.m]}·${c.w} ≈ ${dc(c.q1.val,1)}.`,ck:()=>Math.abs(tkCdfInv(c,.25)-c.q1.val)<1e-6}),
+  (c,t)=>({t:`Tứ phân vị thứ ba Q<sub>3</sub> của mẫu số liệu xấp xỉ ${tkVal(c,t,c.q3.val)} (làm tròn đến hàng phần mười).`,why:`3n/4 = ${3*c.n/4} thuộc nhóm ${c.cls(c.q3.m)}. Q<sub>3</sub> = ${c.lo[c.q3.m]} + (${3*c.n/4} − ${c.q3.m?c.cum[c.q3.m-1]:0})/${c.f[c.q3.m]}·${c.w} ≈ ${dc(c.q3.val,1)}.`,ck:()=>Math.abs(tkCdfInv(c,.75)-c.q3.val)<1e-6}),
+  (c,t)=>({t:`Mốt của mẫu số liệu xấp xỉ ${tkVal(c,t,c.mode)} (làm tròn đến hàng phần mười).`,why:`Nhóm chứa mốt là ${c.cls(c.mm)}. M<sub>o</sub> = ${c.lo[c.mm]} + ${fr(`${c.f[c.mm]} − ${c.mm?c.f[c.mm-1]:0}`,`(${c.f[c.mm]} − ${c.mm?c.f[c.mm-1]:0}) + (${c.f[c.mm]} − ${c.mm<c.k-1?c.f[c.mm+1]:0})`)}·${c.w} ≈ ${dc(c.mode,1)}.`}),
+  (c,t)=>{const o=pick([...Array(c.k).keys()].filter(i=>i!==c.q2.m));return{t:`Nhóm chứa trung vị của mẫu số liệu là ${c.cls(t?c.q2.m:o)}.`,why:`n/2 = ${c.n/2}. Tần số tích lũy: ${c.cum.join('; ')}. Nhóm đầu tiên có tần số tích lũy ≥ ${c.n/2} là ${c.cls(c.q2.m)}.`}}
+ ]};
+
+/* ---------- Nguyên hàm ---------- */
+function nhCtx(){
+  if(Math.random()<.5){ // dạng P: cho f'(x), f(0)
+    const p=nz(-3,3),q=nz(-3,3),cc=nz(-4,4),y0=ri(-5,5);
+    return{kind:'P',p,q,cc,y0,der:polyS([3*p,2*q,cc]),F0:polyS([p,q,cc,0]),Fx:x=>p*x**3+q*x*x+cc*x+y0,
+      stem:`Cho hàm số y = f(x) có đạo hàm f′(x) = ${polyS([3*p,2*q,cc])} với mọi x ∈ ℝ và f(0) = ${N(y0)}.`};
+  }
+  const k=nz(-2,2),q=nz(-2,2),v0=ri(1,6);
+  return{kind:'V',k,q,v0,a:polyS([6*k,2*q],'t'),v:polyS([3*k,2*q,v0],'t'),s:polyS([k,q,v0,0],'t'),
+    vf:t=>3*k*t*t+2*q*t+v0,sf:t=>k*t**3+q*t*t+v0*t,
+    stem:`Một vật chuyển động thẳng với gia tốc a(t) = ${polyS([6*k,2*q],'t')} (m/s<sup>2</sup>), trong đó t là thời gian tính bằng giây kể từ lúc bắt đầu chuyển động. Vận tốc ban đầu của vật là ${v0} m/s; gọi v(t) (m/s) là vận tốc và s(t) (m) là quãng đường vật đi được sau t giây (s(0) = 0).`};
+}
+const bump=v=>v+pick([-1,1]);
+const NHds={P:{
+ NB:[
+  (c,t)=>{const w=[c.p,c.q,c.cc];if(!t){const i=ri(0,2);w[i]=bump(w[i])}return{t:`Họ các nguyên hàm của f′(x) là ${polyS([...w,0])} + C.`,why:`∫(${c.der}) dx = ${c.F0} + C.`}},
+  (c,t)=>({t:`Biểu thức f(x) có dạng f(x) = ${c.F0} + C và hằng số C bằng ${N(t?c.y0:c.y0+pick([-2,-1,1,2]))}.`,why:`f(x) = ${c.F0} + C; f(0) = C = ${N(c.y0)}.`})
+ ],
+ TH:[
+  (c,t)=>{const x=ri(1,2),v=c.Fx(x);return{t:`Giá trị f(${x}) bằng ${N(t?v:dPick(v))}.`,why:`f(x) = ${polyS([c.p,c.q,c.cc,c.y0])}, do đó f(${x}) = ${N(v)}.`}}
+ ],
+ VD:[
+  (c,t)=>{const v=c.Fx(2)-c.Fx(1);return{t:`Giá trị của f(2) − f(1) bằng ${N(t?v:dPick(v))}.`,why:`f(x) = ${polyS([c.p,c.q,c.cc,c.y0])}; f(2) = ${N(c.Fx(2))}, f(1) = ${N(c.Fx(1))} nên f(2) − f(1) = ${N(v)}.`}}
+ ]},
+V:{
+ NB:[
+  (c,t)=>{const w=[3*c.k,2*c.q,c.v0];if(!t)w[0]=bump(w[0]);return{t:`Vận tốc của vật là v(t) = ${polyS(w,'t')} (m/s).`,why:`v(t) = ∫a(t) dt = ${polyS([3*c.k,2*c.q,0],'t')} + C; v(0) = ${c.v0} nên C = ${c.v0}. Vậy v(t) = ${c.v}.`}},
+  (c,t)=>{const w=[c.k,c.q,c.v0,0];if(!t)w[1]=bump(w[1]);return{t:`Quãng đường vật đi được sau t giây là s(t) = ${polyS(w,'t')} (m).`,why:`s(t) = ∫v(t) dt = ${c.s} + C; s(0) = 0 nên C = 0.`}}
+ ],
+ TH:[
+  (c,t)=>{const T=ri(1,4),v=c.vf(T);return{t:`Tại thời điểm t = ${T} (s), vận tốc của vật bằng ${N(t?v:dPick(v))} m/s.`,why:`v(t) = ${c.v} nên v(${T}) = ${N(v)} (m/s).`}}
+ ],
+ VD:[
+  (c,t)=>{const t1=ri(1,2),t2=t1+ri(1,3),v=c.sf(t2)-c.sf(t1);return{t:`Quãng đường vật đi được từ giây thứ ${t1} đến giây thứ ${t2} là ${N(t?v:dPick(v))} m.`,why:`s(t) = ${c.s}. Quãng đường cần tìm là s(${t2}) − s(${t1}) = ${N(c.sf(t2))} − ${PR(c.sf(t1))} = ${N(v)} (m).`}}
+ ]}};
+
+/* ---------- Nguyên hàm: mỗi ý một hàm số riêng ---------- */
+const csf=(a,b)=>b===1?(a===1?'':a===-1?'−':N(a)):`${a<0?'−':''}${fr(Math.abs(a),b)}`;
+const Lp=(a,b)=>polyS([a,b]);
+const ke=(k,c)=>`${k===1?'':k===-1?'−':N(k)}e${c>0?' + '+c:c<0?' − '+(-c):''}`;
+const NH2={
+ NB:[
+  (c,t)=>{const n=ri(2,5),k=nz(-4,4),r=R(k,n+1),w=R(k,n);const g=x=>`${csf(x[0],x[1])}x<sup>${n+1}</sup>`;const f=`${k===1?'':k===-1?'−':N(k)}x<sup>${n}</sup>`;
+    return{t:`∫ ${f} dx = ${g(t?r:w)} + C.`,why:`∫x<sup>n</sup> dx = ${fr('x<sup>n+1</sup>','n + 1')} + C nên ∫ ${f} dx = ${g(r)} + C.`}},
+  (c,t)=>{const k=nz(-4,4),m=nz(-4,4);const f=tS([[k,'cos x'],[m,'sin x']]);const G=t?tS([[k,'sin x'],[-m,'cos x']]):tS([[k,'sin x'],[m,'cos x']]);
+    return{t:`∫ (${f}) dx = ${G} + C.`,why:`∫cos x dx = sin x + C và ∫sin x dx = −cos x + C nên ∫ (${f}) dx = ${tS([[k,'sin x'],[-m,'cos x']])} + C.`}},
+  (c,t)=>{const k=nz(-4,4),m=nz(-5,5);const f=tS([[k,'e<sup>x</sup>'],[m,'']]);const G=t?tS([[k,'e<sup>x</sup>'],[m,'x']]):tS([[k,'e<sup>x</sup>'],[m,'']]);
+    return{t:`∫ (${f}) dx = ${G} + C.`,why:`∫e<sup>x</sup> dx = e<sup>x</sup> + C, ∫${N(m)} dx = ${N(m)}x + C nên ∫ (${f}) dx = ${tS([[k,'e<sup>x</sup>'],[m,'x']])} + C.`}},
+  (c,t)=>{const k=nz(-4,4);const G=t?`${csf(k,1)}ln|x|`:`−${fr(Math.abs(k),'x<sup>2</sup>')}`.replace('−',k>0?'−':'');
+    return{t:`∫ ${fr(N(k),'x')} dx = ${G} + C (x ≠ 0).`,why:`∫${fr('1','x')} dx = ln|x| + C nên ∫ ${fr(N(k),'x')} dx = ${csf(k,1)}ln|x| + C.`}},
+  (c,t)=>{const k=nz(-4,4),up=Math.random()<.5;const f=up?`${fr(N(k),'cos<sup>2</sup>x')}`:`${fr(N(k),'sin<sup>2</sup>x')}`;
+    const ok=up?`${csf(k,1)}tan x`:`${csf(-k,1)}cot x`,bad=up?`${csf(k,1)}cot x`:`${csf(k,1)}cot x`;
+    const bad2=up?`${csf(-k,1)}tan x`:`${csf(k,1)}tan x`;
+    return{t:`∫ ${f} dx = ${t?ok:(Math.random()<.5?bad:bad2)} + C.`,why:up?`∫${fr('1','cos<sup>2</sup>x')} dx = tan x + C nên ∫ ${f} dx = ${csf(k,1)}tan x + C.`:`∫${fr('1','sin<sup>2</sup>x')} dx = −cot x + C nên ∫ ${f} dx = ${csf(-k,1)}cot x + C.`}},
+  (c,t)=>{const a=pick([2,3,5]);return{t:`∫ ${a}<sup>x</sup> dx = ${t?fr(a+'<sup>x</sup>','ln '+a):a+'<sup>x</sup>·ln '+a} + C.`,why:`∫a<sup>x</sup> dx = ${fr('a<sup>x</sup>','ln a')} + C (0 < a ≠ 1). Với a = ${a}: ${fr(a+'<sup>x</sup>','ln '+a)} + C.`}}
+ ],
+ TH:[
+  (c,t)=>{const a=nz(-3,3),b=nz(-4,4),n=ri(2,4);const L=Lp(a,b);const G=d=>`${fr(`(${L})<sup>${n+1}</sup>`,N(d))}`;
+    return{t:`∫ (${L})<sup>${n}</sup> dx = ${G(t?a*(n+1):pick([n+1,a,-a*(n+1)]))} + C.`,why:`∫(ax + b)<sup>n</sup> dx = ${fr('(ax + b)<sup>n+1</sup>','a(n + 1)')} + C. Với a = ${N(a)}, n = ${n}: ${G(a*(n+1))} + C.`}},
+  (c,t)=>{const k=nz(-4,4),m=nz(-3,3),sinF=Math.random()<.5;const L=Lp(k,m);const lead=(sinF?-1:1)*Math.sign(k);const fn=sinF?'cos':'sin';
+    const co=`${Math.abs(k)===1?'':fr(1,Math.abs(k))}`;const ok=`${lead<0?'−':''}${co}${fn}(${L})`,bad=`${lead<0?'':'−'}${co}${fn}(${L})`;
+    return{t:`∫ ${sinF?'sin':'cos'}(${L}) dx = ${t?ok:bad} + C.`,why:`∫${sinF?'sin':'cos'}(ax + b) dx = ${sinF?'−':''}${fr('1','a')}${fn}(ax + b) + C, với a = ${N(k)}: ${ok} + C.`}},
+  (c,t)=>{const k=nz(-3,3),m=nz(-3,3);const L=Lp(k,m);const ok=`${k<0?'−':''}${Math.abs(k)===1?'':fr(1,Math.abs(k))}e<sup>${L}</sup>`;
+    return{t:`∫ e<sup>${L}</sup> dx = ${t?ok:`${csf(k,1)}e<sup>${L}</sup>`} + C.`,why:`∫e<sup>ax+b</sup> dx = ${fr('1','a')}e<sup>ax+b</sup> + C, với a = ${N(k)}: ${ok} + C.`}},
+  (c,t)=>{const a=nz(-3,3),b=nz(-4,4);const L=Lp(a,b);const ok=`${a<0?'−':''}${Math.abs(a)===1?'':fr(1,Math.abs(a))}ln|${L}|`,bad=`${csf(a,1)}ln|${L}|`;
+    return{t:`∫ ${fr('1',L)} dx = ${t?ok:bad} + C (${L} ≠ 0).`,why:`∫${fr('1','ax + b')} dx = ${fr('1','a')}ln|ax + b| + C, với a = ${N(a)}: ${ok} + C.`}}
+ ],
+ VD:[
+  (c,t)=>{const p=nz(-3,3),q=nz(-3,3),cc=nz(-4,4),x0=1,x1=pick([2,3]),y0=pick([0,0,1,-1,2]);const F0=x=>p*x**3+q*x*x+cc*x;const v=F0(x1)-F0(x0)+y0;
+    return{t:`Biết F(x) là một nguyên hàm của hàm số f(x) = ${polyS([3*p,2*q,cc])} và F(1) = ${N(y0)}. Khi đó F(${x1}) = ${N(t?v:dPick(v))}.`,why:`F(x) = ${polyS([p,q,cc,0])} + C. F(1) = ${N(F0(1))} + C = ${N(y0)} nên C = ${N(y0-F0(1))}. Do đó F(${x1}) = ${N(F0(x1))} + ${PR(y0-F0(1))} = ${N(v)}.`}},
+  (c,t)=>{const k=nz(-4,4),y0=ri(-3,3);const v=2*k+y0;
+    return{t:`Biết F(x) là một nguyên hàm của hàm số f(x) = ${csf(k,1)}sin x và F(0) = ${N(y0)}. Khi đó F(π) = ${N(t?v:dPick(v))}.`,why:`F(x) = ${csf(-k,1)}cos x + C. F(0) = ${N(-k)} + C = ${N(y0)} nên C = ${N(y0+k)}. Do đó F(π) = ${N(k)} + ${PR(y0+k)} = ${N(v)}.`}},
+  (c,t)=>{const k=nz(-3,3),j=nz(-3,3),y0=ri(-3,3);const cst=j+y0-k;const sh=pick([-2,-1,1,2]);
+    return{t:`Biết F(x) là một nguyên hàm của hàm số f(x) = ${tS([[k,'e<sup>x</sup>'],[2*j,'x']])} và F(0) = ${N(y0)}. Khi đó F(1) = ${t?ke(k,cst):ke(k,cst+sh)}.`,why:`F(x) = ${tS([[k,'e<sup>x</sup>'],[j,'x<sup>2</sup>']])} + C. F(0) = ${N(k)} + C = ${N(y0)} nên C = ${N(y0-k)}. Do đó F(1) = ${ke(k,0)} + ${N(j)} + ${PR(y0-k)} = ${ke(k,cst)}.`}},
+  (c,t)=>{const b=nz(-3,3),n=ri(2,3),x0=ri(-1,1),x1=x0+ri(1,2),y0=ri(-2,2);const g=x=>(x+b)**(n+1);const num=g(x1)-g(x0)+y0*(n+1);const r=R(num,n+1),r2=R(num+pick([-2,-1,1,2]),n+1);const x=t?r:r2;
+    return{t:`Biết F(x) là một nguyên hàm của hàm số f(x) = (x ${b<0?'−':'+'} ${Math.abs(b)})<sup>${n}</sup> và F(${N(x0)}) = ${N(y0)}. Khi đó F(${N(x1)}) = ${frS(x[0],x[1])}.`,why:`F(x) = ${fr(`(x ${b<0?'−':'+'} ${Math.abs(b)})<sup>${n+1}</sup>`,n+1)} + C. F(${N(x1)}) − F(${N(x0)}) = ${fr(`${N(g(x1))} − ${PR(g(x0))}`,n+1)}, nên F(${N(x1)}) = ${fr(N(g(x1)-g(x0)),n+1)} + ${PR(y0)} = ${frS(r[0],r[1])}.`}}
+ ]};
+
+/* ================= TRẮC NGHIỆM 4 ĐÁP ÁN ================= */
+const tS=arr=>{let o='';arr.forEach(([k,t])=>{if(!k)return;const ab=Math.abs(k);o+=(o===''?(k<0?'−':''):(k<0?' − ':' + '))+(ab===1&&t!==''?'':ab)+t});return o||'0'};
+const MC={KS:{NB:[],TH:[]},VT:{NB:[],TH:[]},TK:{NB:[],TH:[]},NH:{NB:[],TH:[]}};
+/* --- KS --- */
+MC.KS.NB.push(()=>{const c=cubicCtx(),inc=incI(c),cor=pick(inc);
+  const ws=[...decI(c),iv(NI,PI),iv(c.x1,PI),iv(NI,c.x2)].filter(x=>!inc.includes(x));
+  return{t:`Cho hàm số y = f(x) có bảng biến thiên như sau:${bbt(c)}Hàm số đồng biến trên khoảng nào dưới đây?`,correct:cor,wrongs:ws,pad:()=>iv(ri(-6,-1),ri(0,6)),why:`Dựa vào bảng biến thiên (mũi tên ↗ là đồng biến, ↘ là nghịch biến): hàm số đồng biến trên ${inc.join(' và ')}.`}});
+MC.KS.NB.push(()=>{const c=cubicCtx(),k=pick(['maxv','minv','maxp','minp']);
+  const T={maxv:['Giá trị cực đại của hàm số đã cho là',c.fmax,[c.fmin,c.xmax,c.xmin]],minv:['Giá trị cực tiểu của hàm số đã cho là',c.fmin,[c.fmax,c.xmax,c.xmin]],maxp:['Điểm cực đại của hàm số đã cho là x =',c.xmax,[c.xmin,c.fmax,c.fmin]],minp:['Điểm cực tiểu của hàm số đã cho là x =',c.xmin,[c.xmax,c.fmax,c.fmin]]}[k];
+  return{t:`Cho hàm số y = f(x) có bảng biến thiên như sau:${bbt(c)}${T[0]}`,correct:N(T[1]),wrongs:T[2].map(N).concat([N(T[1]+1)]),pad:()=>N(ri(-8,8)),why:`Hàm số đạt cực đại tại x = ${N(c.xmax)} với y<sub>CĐ</sub> = ${N(c.fmax)}, đạt cực tiểu tại x = ${N(c.xmin)} với y<sub>CT</sub> = ${N(c.fmin)}.`}});
+MC.KS.NB.push(()=>{const c=homCtx(),d=Math.random()<.5;
+  return d?{t:`Đồ thị hàm số y = ${c.str} có tiệm cận đứng là đường thẳng:`,correct:`x = ${N(c.xp)}`,wrongs:[`x = ${N(-c.xp)}`,`y = ${N(c.a)}`,`y = ${N(c.xp)}`,`x = ${N(c.a)}`],pad:()=>`x = ${N(ri(-6,6))}`,why:`Mẫu bằng 0 tại x = ${N(c.xp)} (tử khác 0) nên tiệm cận đứng là x = ${N(c.xp)}.`}
+   :{t:`Đồ thị hàm số y = ${c.str} có tiệm cận ngang là đường thẳng:`,correct:`y = ${N(c.a)}`,wrongs:[`y = ${N(-c.a)}`,`x = ${N(c.a)}`,`y = ${N(c.xp)}`,`x = ${N(c.xp)}`],pad:()=>`y = ${N(ri(-6,6))}`,why:`lim<sub>x→±∞</sub> y = ${N(c.a)} nên tiệm cận ngang là y = ${N(c.a)}.`}});
+MC.KS.NB.push(()=>{let a,b,cc;do{a=nz(-3,3);b=nz(-4,4);cc=ri(-3,3)}while(false);const n=a*b<0?3:1;
+  return{t:`Số điểm cực trị của hàm số y = ${polyS([a,0,b,0,cc])} là:`,correct:''+n,wrongs:['0','1','2','3'].filter(x=>x!==''+n),pad:()=>'4',why:`y′ = ${polyS([4*a,0,2*b,0])} = 2x(${polyS([2*a,0,b])}). Hệ số a·b = ${N(a*b)} ${a*b<0?'< 0':'> 0'} nên hàm số có ${n} điểm cực trị.`}});
+MC.KS.NB.push(()=>{const c=homCtx();return{t:`Tâm đối xứng của đồ thị hàm số y = ${c.str} là điểm:`,correct:`I(${N(c.xp)}; ${N(c.a)})`,wrongs:[`I(${N(c.a)}; ${N(c.xp)})`,`I(${N(-c.xp)}; ${N(c.a)})`,`I(${N(c.xp)}; ${N(-c.a)})`,`I(${N(-c.xp)}; ${N(-c.a)})`],pad:()=>`I(${N(ri(-5,5))}; ${N(ri(-5,5))})`,why:`Tâm đối xứng là giao điểm hai tiệm cận: x = ${N(c.xp)} và y = ${N(c.a)}.`}});
+MC.KS.NB.push(()=>{const c=cubicCtx(),pt=Math.random()<.5;
+  return{t:`Hàm số y = ${c.str} đạt ${pt?'cực đại':'cực tiểu'} tại điểm x bằng:`,correct:N(pt?c.xmax:c.xmin),wrongs:[N(pt?c.xmin:c.xmax),N(-(pt?c.xmax:c.xmin)),N(c.S),N(c.xmax+c.xmin+1)],pad:()=>N(ri(-6,6)),why:`${whyMono(c)}`}});
+MC.KS.TH.push(()=>{const c=cubicCtx(),p=c.x1-ri(1,2),q=c.x2+ri(0,1),e=extOn(c,p,q),mx=Math.random()<.5,v=mx?e.mx:e.mn;
+  return{t:`Giá trị ${mx?'lớn':'nhỏ'} nhất của hàm số y = ${c.str} trên đoạn [${N(p)}; ${N(q)}] bằng:`,correct:N(v),wrongs:[...e.v.filter(x=>x!==v).map(N),N(v+2),N(-v)],pad:()=>N(v+ri(-9,9)),why:`${whyMono(c)} Giá trị của hàm số tại ${N(p)}; ${N(q)}; ${N(c.x1)}; ${N(c.x2)} lần lượt là ${e.v.map(N).join('; ')}. Vậy giá trị ${mx?'lớn':'nhỏ'} nhất là ${N(v)}.`}});
+MC.KS.TH.push(()=>{const c=cubicCtx(),n=c.fmax-c.fmin-1;
+  return{t:`Cho hàm số y = f(x) = ${c.str}. Có bao nhiêu giá trị nguyên của m để phương trình f(x) = m có ba nghiệm phân biệt?`,correct:''+n,wrongs:[''+(n+1),''+(n+2),''+(n-1),''+(n+3)],pad:()=>''+ri(0,20),why:`${whyMono(c)} y<sub>CĐ</sub> = ${N(c.fmax)}, y<sub>CT</sub> = ${N(c.fmin)}. Phương trình có ba nghiệm phân biệt ⇔ ${N(c.fmin)} < m < ${N(c.fmax)}, có ${n} giá trị nguyên của m.`}});
+MC.KS.TH.push(()=>{const c=homCtx(),[p,q]=homInterval(c),mx=Math.random()<.5,x=(mx===(c.D>0))?q:p,v=R(c.a*x+c.b,x+c.d),o=(mx===(c.D>0))?p:q,vo=R(c.a*o+c.b,o+c.d);
+  return{t:`Giá trị ${mx?'lớn':'nhỏ'} nhất của hàm số y = ${c.str} trên đoạn [${N(p)}; ${N(q)}] bằng:`,correct:frS(...v),wrongs:[frS(...vo),frS(-v[0],v[1]),frS(v[0]+v[1],v[1]),N(c.a)],pad:()=>frS(ri(-9,9),ri(2,6)),why:`y′ = ${fr(N(c.D),'(x '+(c.d<0?'−':'+')+' '+Math.abs(c.d)+')<sup>2</sup>')} ${c.D>0?'> 0':'< 0'} nên hàm số ${c.D>0?'đồng biến':'nghịch biến'} trên đoạn đã cho. Giá trị ${mx?'lớn':'nhỏ'} nhất là y(${N(x)}) = ${frS(...v)}.`}});
+MC.KS.TH.push(()=>{const c=cubicCtx(),dec=decI(c),cor=pick(dec),ws=[...incI(c),iv(NI,PI),iv(c.x1,PI),iv(NI,c.x2)].filter(x=>!dec.includes(x));
+  return{t:`Hàm số y = ${c.str} nghịch biến trên khoảng nào dưới đây?`,correct:cor,wrongs:ws,pad:()=>iv(ri(-6,-1),ri(0,6)),why:whyMono(c)}});
+/* --- VT --- */
+MC.VT.NB.push(()=>{const c=vecCtx(),o=vecOpts(c.AB,[sub3(c.A,c.B),add3(c.A,c.B),[c.AB[0],c.AB[1],-c.AB[2]],mul3(.5,c.AB).map(Math.round)]);
+  return{t:`Trong không gian Oxyz, cho hai điểm A${P3(...c.A)} và B${P3(...c.B)}. Tọa độ của vectơ ${V('AB')} là:`,correct:o.correct,wrongs:o.wrongs,pad:padVec(c.AB),why:`${V('AB')} = (x<sub>B</sub> − x<sub>A</sub>; y<sub>B</sub> − y<sub>A</sub>; z<sub>B</sub> − z<sub>A</sub>) = ${P3(...c.AB)}.`}});
+MC.VT.NB.push(()=>{const c=vecCtx(),w=add3(mul3(2,c.u),c.v),o=vecOpts(w,[sub3(mul3(2,c.u),c.v),add3(c.u,c.v),sub3(c.u,mul3(2,c.v)),add3(mul3(2,c.u),mul3(2,c.v))]);
+  return{t:`Trong không gian Oxyz, cho ${V('u')} = ${P3(...c.u)} và ${V('v')} = ${P3(...c.v)}. Tọa độ của vectơ 2${V('u')} + ${V('v')} là:`,correct:o.correct,wrongs:o.wrongs,pad:padVec(w),why:`2${V('u')} + ${V('v')} = ${P3(...mul3(2,c.u))} + ${P3(...c.v)} = ${P3(...w)}.`}});
+MC.VT.NB.push(()=>{const c=vecCtx(),o=vecOpts(c.M,[add3(c.A,c.B),c.AB,sub3(c.B,c.A).map(x=>x/2*3),sub3(c.A,c.M)]);
+  return{t:`Trong không gian Oxyz, cho hai điểm A${P3(...c.A)} và B${P3(...c.B)}. Trung điểm I của đoạn thẳng AB có tọa độ là:`,correct:o.correct,wrongs:o.wrongs,pad:padVec(c.M),why:`I = (${fr('x<sub>A</sub> + x<sub>B</sub>','2')}; ${fr('y<sub>A</sub> + y<sub>B</sub>','2')}; ${fr('z<sub>A</sub> + z<sub>B</sub>','2')}) = ${P3(...c.M)}.`}});
+MC.VT.NB.push(()=>{const c=vecCtx(),o=vecOpts(c.G,[add3(add3(c.A,c.B),c.C),mul3(-1,c.G),[c.G[1],c.G[0],c.G[2]],sub3(c.G,[1,0,0])]);
+  return{t:`Trong không gian Oxyz, cho tam giác ABC có A${P3(...c.A)}, B${P3(...c.B)}, C${P3(...c.C)}. Tọa độ trọng tâm G của tam giác ABC là:`,correct:o.correct,wrongs:o.wrongs,pad:padVec(c.G),why:`G = (${fr('x<sub>A</sub> + x<sub>B</sub> + x<sub>C</sub>','3')}; ${fr('y<sub>A</sub> + y<sub>B</sub> + y<sub>C</sub>','3')}; ${fr('z<sub>A</sub> + z<sub>B</sub> + z<sub>C</sub>','3')}) = ${P3(...c.G)}.`}});
+MC.VT.NB.push(()=>{const c=vecCtx();return{t:`Trong không gian Oxyz, cho ${V('u')} = ${P3(...c.u)}. Độ dài của vectơ ${V('u')} bằng:`,correct:''+c.lu,wrongs:[''+len2(c.u),''+(c.lu+1),''+(c.lu-1),''+(c.lu+2)],pad:()=>''+ri(2,15),why:`|${V('u')}| = √(${c.u.map(x=>PR(x)+'²').join(' + ')}) = √${len2(c.u)} = ${c.lu}.`}});
+MC.VT.NB.push(()=>{const c=vecCtx();return{t:`Trong không gian Oxyz, cho ${V('u')} = ${P3(...c.u)} và ${V('v')} = ${P3(...c.v)}. Tích vô hướng ${V('u')} · ${V('v')} bằng:`,correct:N(c.duv),wrongs:[N(-c.duv),N(c.duv+1),N(c.duv-1),N(c.duv+2),N(c.u[0]*c.v[0]+c.u[1]*c.v[1])],pad:()=>N(ri(-20,20)),why:`${V('u')} · ${V('v')} = ${PR(c.u[0])}·${PR(c.v[0])} + ${PR(c.u[1])}·${PR(c.v[1])} + ${PR(c.u[2])}·${PR(c.v[2])} = ${N(c.duv)}.`}});
+/* --- TK --- */
+MC.TK.NB.push(()=>{const c=tkCtx();return{t:`${c.desc} được cho trong bảng sau:${c.table}Cỡ mẫu của mẫu số liệu ghép nhóm trên là:`,correct:''+c.n,wrongs:[''+(c.n+2),''+(c.n-2),''+(c.n+5),''+c.k],pad:()=>''+ri(20,70),why:`n = ${c.f.join(' + ')} = ${c.n}.`}});
+MC.TK.NB.push(()=>{const c=tkCtx(),ws=[...Array(c.k).keys()].filter(i=>i!==c.mm).map(c.cls);return{t:`${c.desc} được cho trong bảng sau:${c.table}Nhóm chứa mốt của mẫu số liệu là:`,correct:c.cls(c.mm),wrongs:ws,pad:()=>`[${ri(0,9)}; ${ri(10,19)})`,why:`Nhóm có tần số lớn nhất (${c.f[c.mm]}) là ${c.cls(c.mm)}.`}});
+MC.TK.NB.push(()=>{const c=tkCtx(),ws=[...Array(c.k).keys()].filter(i=>i!==c.q2.m).map(c.cls);return{t:`${c.desc} được cho trong bảng sau:${c.table}Nhóm chứa trung vị của mẫu số liệu là:`,correct:c.cls(c.q2.m),wrongs:ws,pad:()=>`[${ri(0,9)}; ${ri(10,19)})`,why:`n = ${c.n}, n/2 = ${c.n/2}. Tần số tích lũy: ${c.cum.join('; ')}. Nhóm đầu tiên có tần số tích lũy ≥ ${c.n/2} là ${c.cls(c.q2.m)}.`}});
+MC.TK.NB.push(()=>{const c=tkCtx(),i=ri(0,c.k-1);return{t:`${c.desc} được cho trong bảng sau:${c.table}Giá trị đại diện của nhóm ${c.cls(i)} là:`,correct:dc(c.mid[i],1),wrongs:[dc(c.lo[i],1),dc(c.lo[i]+c.w,1),dc(c.w,1),dc(c.mid[i]+c.w,1)],pad:()=>dc(ri(1,90)+.5,1),why:`Giá trị đại diện = (${c.lo[i]} + ${c.lo[i]+c.w})/2 = ${dc(c.mid[i],1)}.`}});
+/* --- NH --- */
+MC.NH.NB.push(()=>{const p=nz(-3,3),q=nz(-3,3),cc=nz(-4,4);return{t:`Họ các nguyên hàm của hàm số f(x) = ${polyS([3*p,2*q,cc])} là:`,correct:`${polyS([p,q,cc,0])} + C`,wrongs:[`${polyS([3*p,2*q,cc,0])} + C`,`${polyS([p,2*q,cc,0])} + C`,`${polyS([p,q,cc])} + C`,`${polyS([6*p,2*q,0])} + C`],pad:()=>`${polyS([nz(-4,4),nz(-4,4),nz(-4,4),0])} + C`,why:`∫(${polyS([3*p,2*q,cc])}) dx = ${polyS([p,q,cc,0])} + C.`}});
+MC.NH.NB.push(()=>{const k=nz(-4,4),m=nz(-4,4);return{t:`Họ các nguyên hàm của hàm số f(x) = ${tS([[k,'cos x'],[m,'sin x']])} là:`,correct:`${tS([[k,'sin x'],[-m,'cos x']])} + C`,wrongs:[`${tS([[-k,'sin x'],[m,'cos x']])} + C`,`${tS([[k,'sin x'],[m,'cos x']])} + C`,`${tS([[-k,'sin x'],[-m,'cos x']])} + C`,`${tS([[-k,'cos x'],[m,'sin x']])} + C`],pad:()=>`${tS([[nz(-4,4),'sin x'],[nz(-4,4),'cos x']])} + C`,why:`∫cos x dx = sin x + C; ∫sin x dx = −cos x + C. Do đó ∫(${tS([[k,'cos x'],[m,'sin x']])}) dx = ${tS([[k,'sin x'],[-m,'cos x']])} + C.`}});
+MC.NH.NB.push(()=>{const k=nz(-4,4),m=nz(-5,5);return{t:`Họ các nguyên hàm của hàm số f(x) = ${tS([[k,'e<sup>x</sup>'],[m,'']])} là:`,correct:`${tS([[k,'e<sup>x</sup>'],[m,'x']])} + C`,wrongs:[`${tS([[k,'e<sup>x</sup>'],[m,'']])} + C`,`${tS([[k,'x·e<sup>x−1</sup>'],[m,'x']])} + C`,`${tS([[k,'e<sup>x</sup>'],[m,'x<sup>2</sup>']])} + C`,`${tS([[m,'e<sup>x</sup>'],[k,'x']])} + C`],pad:()=>`${tS([[nz(-4,4),'e<sup>x</sup>'],[nz(-4,4),'x']])} + C`,why:`∫e<sup>x</sup> dx = e<sup>x</sup> + C, ∫k dx = kx + C nên ∫(${tS([[k,'e<sup>x</sup>'],[m,'']])}) dx = ${tS([[k,'e<sup>x</sup>'],[m,'x']])} + C.`}});
+MC.NH.NB.push(()=>{const n=ri(2,5),k=nz(-3,3);const cf=R(k,n+1);const cs=(a,b)=>b===1?(a===1?'':a===-1?'−':N(a)):`${a<0?'−':''}${fr(Math.abs(a),b)}`;
+  return{t:`Họ các nguyên hàm của hàm số f(x) = ${k===1?'':k===-1?'−':N(k)}x<sup>${n}</sup> là:`,correct:`${cs(cf[0],cf[1])}x<sup>${n+1}</sup> + C`,wrongs:[`${N(k*n)}x<sup>${n-1}</sup> + C`,`${cs(...R(k,n))}x<sup>${n+1}</sup> + C`,`${N(k)}x<sup>${n+1}</sup> + C`,`${cs(...R(k,n+2))}x<sup>${n+2}</sup> + C`],pad:()=>`${N(nz(-9,9))}x<sup>${n+ri(0,2)}</sup> + C`,why:`∫x<sup>n</sup> dx = ${fr('x<sup>n+1</sup>','n + 1')} + C nên ∫${k===1?'':N(k)}x<sup>${n}</sup> dx = ${cs(cf[0],cf[1])}x<sup>${n+1}</sup> + C.`}});
+MC.NH.TH.push(()=>{const a=nz(-3,3),b=nz(-4,4),n=ri(2,4);const L=polyS([a,b]);return{t:`Họ các nguyên hàm của hàm số f(x) = (${L})<sup>${n}</sup> là:`,correct:`${fr(`(${L})<sup>${n+1}</sup>`,N(a*(n+1)))} + C`,wrongs:[`${fr(`(${L})<sup>${n+1}</sup>`,N(n+1))} + C`,`${N(n)}(${L})<sup>${n-1}</sup> + C`,`${fr(`(${L})<sup>${n+1}</sup>`,N(a))} + C`,`${fr(`(${L})<sup>${n+1}</sup>`,N(-a*(n+1)))} + C`],pad:()=>`${fr(`(${L})<sup>${n+1}</sup>`,N(nz(-12,12)))} + C`,why:`∫(ax + b)<sup>n</sup> dx = ${fr('(ax + b)<sup>n+1</sup>','a(n + 1)')} + C. Với a = ${N(a)}, n = ${n}: ${fr(`(${L})<sup>${n+1}</sup>`,N(a*(n+1)))} + C.`}});
+MC.NH.TH.push(()=>{const k=nz(-4,4),m=nz(-3,3);const L=polyS([k,m]);const sinF=Math.random()<.5;
+  const cs=(a,b)=>`${a<0?'−':''}${b===1?'':''}${b===1?Math.abs(a)===1?'':Math.abs(a):fr(Math.abs(a),b)}`;
+  const co=R(1,k);const lead=(sinF?-1:1)*Math.sign(k);
+  const frc=`${lead<0?'−':''}${Math.abs(k)===1?'':fr(1,Math.abs(k))}`;
+  const wrongLead=`${lead<0?'':'−'}${Math.abs(k)===1?'':fr(1,Math.abs(k))}`;
+  const fn=sinF?'cos':'sin';
+  return{t:`Họ các nguyên hàm của hàm số f(x) = ${sinF?'sin':'cos'}(${L}) là:`,correct:`${frc}${fn}(${L}) + C`,wrongs:[`${wrongLead}${fn}(${L}) + C`,`${lead<0?'−':''}${k===1||k===-1?'':N(Math.abs(k))}${fn}(${L}) + C`,`${frc}${sinF?'sin':'cos'}(${L}) + C`,`${wrongLead}${sinF?'sin':'cos'}(${L}) + C`],pad:()=>`${ri(2,5)}${fn}(${L}) + C`,why:`∫${sinF?'sin':'cos'}(ax + b) dx = ${sinF?'−':''}${fr('1','a')}${fn}(ax + b) + C. Với a = ${N(k)}: ${frc}${fn}(${L}) + C.`.replace('−'+fr('1','a')+'sin','−'+fr('1','a')+'sin')}});
+MC.NH.TH.push(()=>{const p=nz(-3,3),q=nz(-3,3),cc=nz(-4,4),y0=ri(-5,5);return{t:`Biết F(x) là một nguyên hàm của hàm số f(x) = ${polyS([3*p,2*q,cc])} và F(0) = ${N(y0)}. Khi đó F(x) là:`,correct:polyS([p,q,cc,y0]),wrongs:[polyS([3*p,2*q,cc,y0]),polyS([p,q,cc,-y0]),polyS([p,q,cc,0]),polyS([p,q,cc,y0+1])],pad:()=>polyS([p,q,cc,y0+ri(-4,4)]),why:`F(x) = ${polyS([p,q,cc,0])} + C. F(0) = C = ${N(y0)}. Vậy F(x) = ${polyS([p,q,cc,y0])}.`}});
+MC.NH.TH.push(()=>{const k=nz(-3,3),m=nz(-3,3),n=nz(-3,3);return{t:`Họ các nguyên hàm của hàm số f(x) = e<sup>${polyS([k,m])}</sup> là:`,correct:`${k===1?'':k===-1?'−':''}${Math.abs(k)===1?'':fr(1,Math.abs(k))}${k<0&&Math.abs(k)!==1?'':''}e<sup>${polyS([k,m])}</sup> + C`.replace(/^(.*)$/,x=>(k<0&&Math.abs(k)!==1?'−'+x:x)),wrongs:[`e<sup>${polyS([k,m])}</sup> + C`,`${N(k)}e<sup>${polyS([k,m])}</sup> + C`,`${N(k+m)}e<sup>${polyS([k,m])}</sup> + C`,`e<sup>${polyS([k,m])}</sup>·${N(k)}x + C`],pad:()=>`${N(ri(2,6))}e<sup>${polyS([k,m])}</sup> + C`,why:`∫e<sup>ax+b</sup> dx = ${fr('1','a')}e<sup>ax+b</sup> + C, với a = ${N(k)}.`}});
+
+/* ================= TRẢ LỜI NGẮN ================= */
+const SA={KS:{TH:[],VD:[]},VT:{TH:[],VD:[]},TK:{TH:[]},NH:{VD:[]}};
+SA.KS.TH.push(()=>{const c=cubicCtx(),p=c.x1-ri(1,2),q=c.x2+ri(0,1),e=extOn(c,p,q),mx=Math.random()<.5,v=mx?e.mx:e.mn;
+  return{t:`Giá trị ${mx?'lớn':'nhỏ'} nhất của hàm số y = ${c.str} trên đoạn [${N(p)}; ${N(q)}] bằng bao nhiêu?`,ans:v,dec:0,why:`${whyMono(c)} Các giá trị y(${N(p)}), y(${N(q)}), y(${N(c.x1)}), y(${N(c.x2)}) lần lượt là ${e.v.map(N).join('; ')}. Vậy giá trị ${mx?'lớn':'nhỏ'} nhất là ${N(v)}.`,ck:()=>Math.abs(gridExt(c.f,p,q)[mx?'mx':'mn']-v)<1e-3}});
+SA.KS.TH.push(()=>{const c=cubicCtx(),n=c.fmax-c.fmin-1;return{t:`Cho hàm số y = f(x) = ${c.str}. Có bao nhiêu giá trị nguyên của tham số m để phương trình f(x) = m có ba nghiệm phân biệt?`,ans:n,dec:0,why:`${whyMono(c)} y<sub>CĐ</sub> = ${N(c.fmax)}, y<sub>CT</sub> = ${N(c.fmin)}. Phương trình có ba nghiệm phân biệt ⇔ ${N(c.fmin)} < m < ${N(c.fmax)}. Số giá trị nguyên của m là ${n}.`,ck:()=>{let k=0;for(let m=c.fmin-3;m<=c.fmax+3;m++)if(m>c.fmin&&m<c.fmax)k++;return k===n}}});
+SA.KS.TH.push(()=>{const c=cubicCtx(),p=c.x1-ri(1,2),q=c.x2+ri(0,1),e=extOn(c,p,q);return{t:`Gọi M và m lần lượt là giá trị lớn nhất và giá trị nhỏ nhất của hàm số y = ${c.str} trên đoạn [${N(p)}; ${N(q)}]. Tính M − m.`,ans:e.mx-e.mn,dec:0,why:`Các giá trị y(${N(p)}), y(${N(q)}), y(${N(c.x1)}), y(${N(c.x2)}) lần lượt là ${e.v.map(N).join('; ')}. M = ${N(e.mx)}, m = ${N(e.mn)} nên M − m = ${N(e.mx-e.mn)}.`,ck:()=>{const g=gridExt(c.f,p,q);return Math.abs(g.mx-g.mn-(e.mx-e.mn))<2e-3}}});
+SA.KS.VD.push(()=>{const a=pick([12,18,24,30]),x=a/6,Vm=x*(a-2*x)**2;return{t:`Từ một tấm bìa hình vuông cạnh ${a} cm, người ta cắt bỏ bốn hình vuông nhỏ bằng nhau (cạnh x cm) ở bốn góc rồi gấp lên để được một chiếc hộp không nắp hình hộp chữ nhật. Thể tích lớn nhất của chiếc hộp bằng bao nhiêu cm<sup>3</sup>?`,ans:Vm,dec:0,why:`Thể tích V(x) = x(${a} − 2x)<sup>2</sup> với 0 < x < ${a/2}. V′(x) = (${a} − 2x)(${a} − 6x) = 0 ⇔ x = ${x}. V lớn nhất khi x = ${x}: V = ${x}·${a-2*x}<sup>2</sup> = ${Vm} (cm<sup>3</sup>).`,ck:()=>{let m=0;for(let i=1;i<4000;i++){const t=a/2*i/4000;m=Math.max(m,t*(a-2*t)**2)}return Math.abs(m-Vm)<1e-2}}});
+SA.KS.VD.push(()=>{const L=pick([24,32,40,48,56]),S=L*L/8;return{t:`Một người dùng ${L} m lưới thép để rào một mảnh vườn hình chữ nhật, một cạnh của mảnh vườn tựa vào bức tường nên không cần rào (chỉ rào ba cạnh còn lại). Diện tích lớn nhất của mảnh vườn có thể rào được là bao nhiêu mét vuông?`,ans:S,dec:0,why:`Gọi x (m) là độ dài mỗi cạnh vuông góc với tường, cạnh song song với tường dài ${L} − 2x. Diện tích S(x) = x(${L} − 2x), 0 < x < ${L/2}. S′(x) = ${L} − 4x = 0 ⇔ x = ${L/4}. S lớn nhất = ${L/4}·${L/2} = ${S} (m<sup>2</sup>).`,ck:()=>{let m=0;for(let i=1;i<4000;i++){const t=L/2*i/4000;m=Math.max(m,t*(L-2*t))}return Math.abs(m-S)<1e-2}}});
+SA.KS.VD.push(()=>{const b=pick([2,3,4]),p0=pick([8,10,12,15,20]),a=2*b*p0;return{t:`Một cửa hàng nhận thấy khi bán một sản phẩm với giá p (nghìn đồng) thì mỗi tháng bán được q = ${a} − ${b}p sản phẩm. Hỏi cửa hàng phải bán với giá bao nhiêu nghìn đồng để doanh thu hằng tháng là lớn nhất?`,ans:p0,dec:0,why:`Doanh thu R(p) = p·q = ${a}p − ${b}p<sup>2</sup>. R′(p) = ${a} − ${2*b}p = 0 ⇔ p = ${p0}. R(p) là tam thức bậc hai có hệ số p<sup>2</sup> âm nên đạt lớn nhất tại p = ${p0} (nghìn đồng).`,ck:()=>{let best=0,bp=0;for(let p=1;p<a/b;p+=.01){const r=p*(a-b*p);if(r>best){best=r;bp=p}}return Math.abs(bp-p0)<.02}}});
+SA.KS.VD.push(()=>{const b=pick([2,3,4]),k=pick([10,20,30,40]);return{t:`Sau khi tiêm một loại thuốc, nồng độ thuốc trong máu của bệnh nhân (đơn vị mg/l) tại thời điểm t giờ được xác định bởi C(t) = ${fr(k+'t','t<sup>2</sup> + '+b*b)} (t ≥ 0). Sau bao nhiêu giờ kể từ lúc tiêm thì nồng độ thuốc trong máu cao nhất?`,ans:b,dec:0,why:`C′(t) = ${fr(`${k}(${b*b} − t<sup>2</sup>)`,`(t<sup>2</sup> + ${b*b})<sup>2</sup>`)} = 0 ⇔ t = ${b} (t ≥ 0). C′ đổi dấu từ dương sang âm tại t = ${b} nên C(t) lớn nhất khi t = ${b} giờ.`,ck:()=>{let best=0,bt=0;for(let t=0;t<20;t+=.001){const C=k*t/(t*t+b*b);if(C>best){best=C;bt=t}}return Math.abs(bt-b)<.01}}});
+/* --- VT --- */
+SA.VT.TH.push(()=>{const m0=nz(-4,4),p=nz(-3,3),q=pick([-1,1]),b0=nz(-3,3),b1=nz(-3,3),b2=-(m0*b0+p*b1)/q;return{t:`Trong không gian Oxyz, cho hai vectơ ${V('a')} = (m; ${N(p)}; ${N(q)}) và ${V('b')} = ${P3(b0,b1,b2)}. Tìm giá trị của m để ${V('a')} ⊥ ${V('b')}.`,ans:m0,dec:0,why:`${V('a')} ⊥ ${V('b')} ⇔ ${V('a')} · ${V('b')} = 0 ⇔ ${PR(b0)}m + ${PR(p)}·${PR(b1)} + ${PR(q)}·${PR(b2)} = 0 ⇔ m = ${N(m0)}.`,ck:()=>m0*b0+p*b1+q*b2===0}});
+SA.VT.TH.push(()=>{const c=vecCtx(),v=dot3(c.AB,c.AC);return{t:`Trong không gian Oxyz, cho ba điểm A${P3(...c.A)}, B${P3(...c.B)}, C${P3(...c.C)}. Tính tích vô hướng ${V('AB')} · ${V('AC')}.`,ans:v,dec:0,why:`${V('AB')} = ${P3(...c.AB)}, ${V('AC')} = ${P3(...c.AC)} nên ${V('AB')} · ${V('AC')} = ${PR(c.AB[0])}·${PR(c.AC[0])} + ${PR(c.AB[1])}·${PR(c.AC[1])} + ${PR(c.AB[2])}·${PR(c.AC[2])} = ${N(v)}.`,ck:()=>true}});
+SA.VT.TH.push(()=>{const c=vecCtx(),D=sub3(add3(c.A,c.C),c.B),s=D[0]+D[1]+D[2];return{t:`Trong không gian Oxyz, cho ba điểm A${P3(...c.A)}, B${P3(...c.B)}, C${P3(...c.C)}. Điểm D(a; b; c) sao cho ABCD là hình bình hành. Tính a + b + c.`,ans:s,dec:0,why:`ABCD là hình bình hành ⇔ ${V('AD')} = ${V('BC')} ⇒ D = A + C − B = ${P3(...D)}. Do đó a + b + c = ${N(s)}.`,ck:()=>true}});
+SA.VT.VD.push(()=>{const F=nzv(5),A=rp3(4),d=nzv(4),B=add3(A,d),W=dot3(F,d);return{t:`Một lực ${V('F')} = ${P3(...F)} (đơn vị: N) tác dụng lên một vật làm vật di chuyển thẳng từ điểm A${P3(...A)} đến điểm B${P3(...B)} (đơn vị độ dài: m). Công sinh ra bởi lực ${V('F')} bằng bao nhiêu jun? (Biết công A = ${V('F')} · ${V('AB')}).`,ans:W,dec:0,why:`${V('AB')} = ${P3(...d)}. Công A = ${V('F')} · ${V('AB')} = ${PR(F[0])}·${PR(d[0])} + ${PR(F[1])}·${PR(d[1])} + ${PR(F[2])}·${PR(d[2])} = ${N(W)} (J).`,ck:()=>true}});
+SA.VT.VD.push(()=>{const {n:Fr,len}=nrm();const F1=nzv(6),F2=sub3(Fr,F1);return{t:`Hai lực ${V('F')}<sub>1</sub> = ${P3(...F1)} và ${V('F')}<sub>2</sub> = ${P3(...F2)} (đơn vị: N) cùng tác dụng lên một vật tại điểm O. Độ lớn của hợp lực tác dụng lên vật bằng bao nhiêu niutơn?`,ans:len,dec:0,why:`Hợp lực ${V('F')} = ${V('F')}<sub>1</sub> + ${V('F')}<sub>2</sub> = ${P3(...Fr)}. Độ lớn |${V('F')}| = √(${Fr.map(x=>PR(x)+'²').join(' + ')}) = √${len2(Fr)} = ${len} (N).`,ck:()=>Math.abs(Math.hypot(...add3(F1,F2))-len)<1e-9}});
+SA.VT.VD.push(()=>{const A=[ri(-5,5),ri(-5,5),ri(0,4)],v=[nz(-3,3),nz(-3,3),nz(1,3)],T=ri(2,6),P=add3(A,mul3(T,v)),s=P[0]+P[1]+P[2];return{t:`Một chiếc drone xuất phát từ vị trí A${P3(...A)} trong hệ tọa độ Oxyz (đơn vị: mét) và bay thẳng đều với vận tốc ${V('v')} = ${P3(...v)} (m/s). Sau ${T} giây, drone ở vị trí M(a; b; c). Tính a + b + c.`,ans:s,dec:0,why:`${V('AM')} = ${T}${V('v')} = ${P3(...mul3(T,v))} nên M = A + ${V('AM')} = ${P3(...P)}. Vậy a + b + c = ${N(s)}.`,ck:()=>true}});
+/* --- TK --- */
+SA.TK.TH.push(()=>{const c=tkCtx(),k=pick(['mean','q2','q1','q3','mode']);
+  const nmz={mean:'Số trung bình cộng',q2:'Trung vị',q1:'Tứ phân vị thứ nhất Q<sub>1</sub>',q3:'Tứ phân vị thứ ba Q<sub>3</sub>',mode:'Mốt'}[k];
+  const v=k==='mean'||k==='mode'?c[k]:c[k].val;
+  const why={mean:`x̄ = (${c.f.map((f,i)=>`${f}·${dc(c.mid[i],1)}`).join(' + ')}) / ${c.n} ≈ ${dc(v,1)}.`,
+   q2:`n/2 = ${c.n/2} thuộc nhóm ${c.cls(c.q2.m)}. M<sub>e</sub> = ${c.lo[c.q2.m]} + (${c.n/2} − ${c.q2.m?c.cum[c.q2.m-1]:0})/${c.f[c.q2.m]}·${c.w} ≈ ${dc(v,1)}.`,
+   q1:`n/4 = ${c.n/4} thuộc nhóm ${c.cls(c.q1.m)}. Q<sub>1</sub> = ${c.lo[c.q1.m]} + (${c.n/4} − ${c.q1.m?c.cum[c.q1.m-1]:0})/${c.f[c.q1.m]}·${c.w} ≈ ${dc(v,1)}.`,
+   q3:`3n/4 = ${3*c.n/4} thuộc nhóm ${c.cls(c.q3.m)}. Q<sub>3</sub> = ${c.lo[c.q3.m]} + (${3*c.n/4} − ${c.q3.m?c.cum[c.q3.m-1]:0})/${c.f[c.q3.m]}·${c.w} ≈ ${dc(v,1)}.`,
+   mode:`Nhóm chứa mốt là ${c.cls(c.mm)}. M<sub>o</sub> = ${c.lo[c.mm]} + ${fr(`${c.f[c.mm]} − ${c.mm?c.f[c.mm-1]:0}`,`(${c.f[c.mm]} − ${c.mm?c.f[c.mm-1]:0}) + (${c.f[c.mm]} − ${c.mm<c.k-1?c.f[c.mm+1]:0})`)}·${c.w} ≈ ${dc(v,1)}.`}[k];
+  return{t:`${c.desc} được cho trong bảng sau:${c.table}${nmz} của mẫu số liệu ghép nhóm trên là bao nhiêu? (làm tròn kết quả đến hàng phần mười)`,ans:Number(v.toFixed(1)),dec:1,why,ck:()=>k==='mean'?Math.abs(c.f.reduce((a,f,i)=>a+f*(c.lo[i]+c.w/2),0)/c.n-v)<1e-9:k==='mode'?true:Math.abs(tkCdfInv(c,{q1:.25,q2:.5,q3:.75}[k])-v)<1e-6}});
+/* --- NH --- */
+SA.NH.VD.push(()=>{const k=pick([2,4,6,8]),T=ri(2,8),v0=k*T,s=k*T*T/2;return{t:`Một ô tô đang chạy với vận tốc ${v0} m/s thì người lái đạp phanh. Từ thời điểm đó, ô tô chuyển động chậm dần đều với gia tốc a(t) = −${k} (m/s<sup>2</sup>), trong đó t là thời gian tính bằng giây kể từ lúc bắt đầu đạp phanh. Từ lúc đạp phanh đến khi dừng hẳn, ô tô đi được quãng đường bao nhiêu mét?`,ans:s,dec:0,why:`v(t) = ∫(−${k}) dt = −${k}t + C; v(0) = ${v0} nên v(t) = ${v0} − ${k}t. Ô tô dừng khi v(t) = 0 ⇔ t = ${T} s. Quãng đường s(t) = ∫v(t) dt = ${v0}t − ${k/2}t<sup>2</sup> (s(0) = 0), nên s(${T}) = ${v0*T} − ${k/2*T*T} = ${s} (m).`,ck:()=>true}});
+SA.NH.VD.push(()=>{const k=nz(-2,2),q=nz(-3,3),v0=ri(0,6),T=ri(2,5),s=k*T**3+q*T*T+v0*T;return{t:`Một vật chuyển động thẳng với gia tốc a(t) = ${polyS([6*k,2*q],'t')} (m/s<sup>2</sup>), vận tốc ban đầu bằng ${v0} m/s. Quãng đường vật đi được trong ${T} giây đầu tiên là bao nhiêu mét?`,ans:s,dec:0,why:`v(t) = ∫a(t) dt = ${polyS([3*k,2*q,0],'t')} + C; v(0) = ${v0} nên v(t) = ${polyS([3*k,2*q,v0],'t')}. s(t) = ∫v(t) dt = ${polyS([k,q,v0,0],'t')} (s(0) = 0). Vậy s(${T}) = ${N(s)} (m).`,ck:()=>true}});
+SA.NH.VD.push(()=>{const p=nz(-3,3),q=nz(-3,3),cc=nz(-4,4),y0=ri(-5,5),x0=ri(1,3),v=p*x0**3+q*x0*x0+cc*x0+y0;return{t:`Cho hàm số y = f(x) có đạo hàm f′(x) = ${polyS([3*p,2*q,cc])} với mọi x ∈ ℝ và f(0) = ${N(y0)}. Tính f(${x0}).`,ans:v,dec:0,why:`f(x) = ∫f′(x) dx = ${polyS([p,q,cc,0])} + C; f(0) = ${N(y0)} nên C = ${N(y0)}. Do đó f(${x0}) = ${N(v)}.`,ck:()=>true}});
+SA.NH.VD.push(()=>{const a=pick([2,4,6]),b=nz(-4,6),N0=pick([100,200,500,1000]),T=ri(2,6),v=a/2*T*T+b*T+N0;return{t:`Số lượng vi khuẩn trong một mẻ nuôi cấy tăng với tốc độ N′(t) = ${polyS([a,b],'t')} (con/giờ), t là thời gian tính bằng giờ kể từ lúc bắt đầu nuôi cấy. Ban đầu có ${N0} con. Sau ${T} giờ, số lượng vi khuẩn là bao nhiêu con?`,ans:v,dec:0,why:`N(t) = ∫N′(t) dt = ${polyS([a/2,b,0],'t')} + C; N(0) = ${N0} nên N(t) = ${polyS([a/2,b,N0],'t')}. Vậy N(${T}) = ${N(v)} (con).`,ck:()=>true}});
+
+/* ================= GHÉP ĐỀ THEO MA TRẬN ================= */
+
+/* nhóm ý trùng nội dung: trong một câu chỉ chọn tối đa một ý mỗi nhóm */
+const GRP=(pool,arr)=>arr.forEach((g,i)=>{if(g)pool[i].grp=g});
+GRP(KSdsC.NB,['mono','ext','ext','oy','ext']);GRP(KSdsC.TH,['mm','mm','ext','nghiem','mono']);
+GRP(KSdsH.NB,['tcd','tcn','mono','ox','oy']);GRP(KSdsH.TH,['mm','mm',null]);
+GRP(NH2.NB,[ 'pow','trig','exp','log',null,null]);GRP(NH2.TH,['pow','trig','exp','log']);GRP(NH2.VD,['pow','trig','exp','pow']);
+GRP(VTds.NB,[null,null,null,null,'uv','uv',null]);GRP(VTds.TH,['uv',null,null,null]);
+GRP(TKds.NB,[null,'mode',null]);GRP(TKds.TH,[null,'med',null,null,'mode','med']);
+const TOP={KS:'Khảo sát hàm số và ứng dụng',VT:'Vectơ trong không gian',TK:'Số đặc trưng đo xu thế trung tâm của mẫu số liệu ghép nhóm',NH:'Nguyên hàm'};
+const TOPSHORT={KS:'Hàm số',VT:'Vectơ',TK:'Số đặc trưng',NH:'Nguyên hàm'};
+const PLAN1=[['KS','NB',3],['KS','TH',1],['VT','NB',3],['TK','NB',2],['NH','NB',2],['NH','TH',1]];
+const PLAN2={KS:['NB','NB','TH','TH'],VT:['NB','NB','TH','TH'],TK:['NB','TH','TH','TH'],NH:['NB','NB','TH','VD']};
+const PLAN3=[['KS','TH'],['KS','VD'],['VT','TH'],['VT','VD'],['TK','TH'],['NH','VD']];
+const DSDEF={
+ KS:()=>{const c=Math.random()<.6?cubicCtx():homCtx();return{c,stem:`Cho hàm số y = f(x) = ${c.str}.`,pools:c.kind==='cubic'?KSdsC:KSdsH}},
+ VT:()=>{const c=vecCtx();return{c,stem:`Trong không gian Oxyz, cho ba điểm A${P3(...c.A)}, B${P3(...c.B)}, C${P3(...c.C)} và hai vectơ ${V('u')} = ${P3(...c.u)}, ${V('v')} = ${P3(...c.v)}.`,pools:VTds}},
+ TK:()=>{const c=tkCtx();return{c,stem:`${c.desc} được cho trong bảng sau:${c.table}`,pools:TKds}},
+ NH:()=>({c:{},stem:'Xét tính đúng sai của các mệnh đề sau (C là hằng số):',pools:NH2})
+};
+function attempt(fn,n=30){let e;for(let i=0;i<n;i++){try{return fn()}catch(x){e=x}}throw e}
+function mcOK(q){return q.opts.length===4&&new Set(q.opts).size===4&&q.ans>=0&&!/NaN|undefined|Infinity/.test(q.opts.join('')+q.t+q.why)}
+function genExam(){
+  const p1=[],p2=[],p3=[];
+  PLAN1.forEach(([tp,lv,n])=>{
+    const used=new Set(p1.filter(q=>q.topic===tp&&q.lvl===lv).map(q=>q.tid));
+    const ids=shuffle(MC[tp][lv].map((_,i)=>i)).filter(i=>!used.has(i)).slice(0,n);
+    ids.forEach(i=>{const q=attempt(()=>{const x=build(MC[tp][lv][i]());if(!mcOK(x))throw new Error('mc '+tp+lv+i);return x});p1.push({kind:'mc',topic:tp,lvl:lv,tid:i,t:q.t,opts:q.opts,ans:q.ans,why:q.why})});
+  });
+  ['KS','VT','TK','NH'].forEach(tp=>{
+    const d=attempt(()=>DSDEF[tp]());const plan=PLAN2[tp];const need={};plan.forEach(l=>need[l]=(need[l]||0)+1);
+    let items=[];const usedG=new Set();
+    for(const l of (tp==='NH'?['VD','TH','NB']:['NB','TH','VD'])){
+      if(!need[l])continue;
+      const chosen=[];const pool=shuffle(d.pools[l]);
+      for(const f of pool){if(chosen.length>=need[l])break;if(f.grp&&usedG.has(f.grp))continue;chosen.push(f);if(f.grp)usedG.add(f.grp)}
+      for(const f of pool){if(chosen.length>=need[l])break;if(!chosen.includes(f))chosen.push(f)}
+      chosen.forEach(f=>{const tv=Math.random()<.5;const r=attempt(()=>{const x=f(d.c,tv);if(/NaN|undefined|Infinity/.test(x.t+x.why))throw new Error('ds');return x});items.push({lvl:l,t:r.t,v:tv,why:r.why,ck:r.ck})});
+    }
+    items=shuffle(items);
+    p2.push({kind:'ds',topic:tp,stem:d.stem,items});
+  });
+  PLAN3.forEach(([tp,lv])=>{const f=pick(SA[tp][lv]);const q=attempt(()=>{const x=f();if(/NaN|undefined|Infinity/.test(x.t+x.why)||!isFinite(x.ans))throw new Error('sa');return x});p3.push({kind:'sa',topic:tp,lvl:lv,t:q.t,ans:q.ans,dec:q.dec,why:q.why,ck:q.ck})});
+  return{p1,p2,p3};
+}
+
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const HKEY='hk1_hist';
+let EX=null,AN=null,deadline=0,timer=null,timed=true,graded=false;
+const LV=['NB','TH','VD'];
+const TOPS=['KS','VT','TK','NH'];
+const DSP=[0,.1,.25,.5,1];
+const fmt=x=>String(Number(x.toFixed(2))).replace('.',',');
+const show=id=>{['home','exam','result'].forEach(s=>$('#'+s).hidden=s!==id);window.scrollTo(0,0)};
+
+/* ----- ma trận (hiển thị ở trang đầu) ----- */
+function renderMatrix(){
+  const cnt={1:{},2:{},3:{}};TOPS.forEach(t=>{cnt[1][t]={NB:0,TH:0,VD:0};cnt[2][t]={NB:0,TH:0,VD:0};cnt[3][t]={NB:0,TH:0,VD:0}});
+  PLAN1.forEach(([t,l,n])=>cnt[1][t][l]+=n);
+  TOPS.forEach(t=>PLAN2[t].forEach(l=>cnt[2][t][l]++));
+  PLAN3.forEach(([t,l])=>cnt[3][t][l]++);
+  const names={1:'I. Trắc nghiệm 4 đáp án (3 điểm)',2:'II. Trắc nghiệm đúng sai (4 điểm)',3:'III. Trả lời ngắn (3 điểm)'};
+  $('#matrix').innerHTML=[1,2,3].map(p=>{
+    const tot={NB:0,TH:0,VD:0};
+    const rows=TOPS.map(t=>{const r=cnt[p][t];LV.forEach(l=>tot[l]+=r[l]);const s=r.NB+r.TH+r.VD;return `<tr><td>${TOPSHORT[t]}</td>${LV.map(l=>`<td>${r[l]||''}</td>`).join('')}<td><b>${s}</b></td></tr>`}).join('');
+    return `<div class="mxw"><h3>${names[p]}</h3><table class="mx"><thead><tr><th>Nội dung</th><th>NB</th><th>TH</th><th>VD</th><th>Tổng</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Tổng</td>${LV.map(l=>`<td>${tot[l]||''}</td>`).join('')}<td>${tot.NB+tot.TH+tot.VD}</td></tr></tfoot></table></div>`}).join('');
+}
+function renderHist(){
+  const h=store.get(HKEY,[]);$('#histBox').hidden=!h.length;
+  $('#hist').innerHTML=h.map(x=>`<div><span>${x.d}</span><span>Điểm <b>${fmt(x.s)}</b>/10 (I: ${fmt(x.a)} · II: ${fmt(x.b)} · III: ${fmt(x.c)})</span></div>`).join('');
+}
+
+/* ----- làm bài ----- */
+function newExam(){EX=genExam();startExam()}
+function startExam(){
+  AN={mc:{},ds:EX.p2.map(()=>({})),sa:{}};graded=false;timed=$('#timed').checked;
+  renderPaper();show('exam');$('#warn').hidden=true;
+  clearInterval(timer);
+  $('#chipTime').hidden=!timed;
+  if(timed){deadline=Date.now()+90*60*1000;tick();timer=setInterval(tick,1000)}
+  updateDone();
+}
+function tick(){
+  const s=Math.max(0,Math.round((deadline-Date.now())/1000));
+  $('#clock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  $('#chipTime').classList.toggle('low',s<300);
+  if(s<=0){clearInterval(timer);grade()}
+}
+function renderPaper(){
+  let h=`<section class="part"><h2>PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn <small>(3,0 điểm)</small></h2><p class="note">Thí sinh trả lời từ câu 1 đến câu 12. Mỗi câu hỏi thí sinh chỉ chọn một phương án.</p>`;
+  EX.p1.forEach((q,i)=>{h+=`<article class="q"><h3>Câu ${i+1}.</h3><div class="qt">${q.t}</div><div class="opts">${q.opts.map((o,j)=>`<label class="opt"><input type="radio" name="m${i}" value="${j}"><span class="k">${'ABCD'[j]}</span><span>${o}</span></label>`).join('')}</div></article>`});
+  h+=`</section><section class="part"><h2>PHẦN II. Câu trắc nghiệm đúng sai <small>(4,0 điểm)</small></h2><p class="note">Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.</p>`;
+  EX.p2.forEach((q,i)=>{h+=`<article class="q"><h3>Câu ${i+1}.</h3><div class="qt">${q.stem}</div><div class="sts">${q.items.map((it,j)=>`<div class="s"><span class="l">${'abcd'[j]})</span><span class="st">${it.t}</span><span class="tf"><label><input type="radio" name="d${i}_${j}" value="1"><span>Đúng</span></label><label><input type="radio" name="d${i}_${j}" value="0"><span>Sai</span></label></span></div>`).join('')}</div></article>`});
+  h+=`</section><section class="part"><h2>PHẦN III. Câu trắc nghiệm trả lời ngắn <small>(3,0 điểm)</small></h2><p class="note">Thí sinh nhập đáp số vào ô trả lời (có thể dùng dấu phẩy hoặc dấu chấm làm dấu thập phân).</p>`;
+  EX.p3.forEach((q,i)=>{h+=`<article class="q"><h3>Câu ${i+1}.</h3><div class="qt">${q.t}</div><div class="sa"><span class="sub">Đáp số:</span><input type="text" inputmode="decimal" autocomplete="off" id="s${i}" placeholder="Nhập đáp số"></div></article>`});
+  h+='</section>';
+  $('#paper').innerHTML=h;
+}
+$('#paper').addEventListener('change',e=>{
+  const t=e.target;if(!t.name)return;
+  if(t.name[0]==='m')AN.mc[+t.name.slice(1)]=+t.value;
+  else if(t.name[0]==='d'){const[i,j]=t.name.slice(1).split('_').map(Number);AN.ds[i][j]=t.value==='1'}
+  updateDone();
+});
+$('#paper').addEventListener('input',e=>{const t=e.target;if(t.id&&t.id[0]==='s'){const i=+t.id.slice(1);if(t.value.trim())AN.sa[i]=t.value;else delete AN.sa[i];updateDone()}});
+function counts(){
+  const mc=Object.keys(AN.mc).length;
+  const ds=AN.ds.filter((a,i)=>Object.keys(a).length===EX.p2[i].items.length).length;
+  const sa=Object.keys(AN.sa).length;
+  return{mc,ds,sa,done:mc+ds+sa,left:(12-mc)+(4-ds)+(6-sa)};
+}
+function updateDone(){$('#done').textContent=counts().done}
+function trySubmit(){
+  const c=counts();
+  if(c.left>0){$('#warnTxt').textContent=`Bạn còn ${c.left} câu chưa trả lời hoàn chỉnh (Phần I: ${12-c.mc}, Phần II: ${4-c.ds}, Phần III: ${6-c.sa}). Bạn muốn làm tiếp hay nộp bài luôn?`;$('#warn').hidden=false;$('#warn').scrollIntoView({block:'center'})}
+  else grade();
+}
+$('#btnSubmit').onclick=trySubmit;$('#btnSubmit2').onclick=trySubmit;
+$('#btnKeep').onclick=()=>{$('#warn').hidden=true};
+$('#btnForce').onclick=()=>grade();
+
+/* ----- chấm điểm ----- */
+function parseNum(s){
+  s=String(s).trim().replace(/\s+/g,'').replace(/[−–]/g,'-').replace(',','.');
+  if(!/^-?\d+(\.\d+)?$/.test(s))return NaN;return Number(s);
+}
+function grade(){
+  if(graded)return;graded=true;clearInterval(timer);
+  const R={p1:[],p2:[],p3:[]};
+  const lvl={NB:[0,0],TH:[0,0],VD:[0,0]},top={};TOPS.forEach(t=>top[t]=[0,0]);
+  const add=(t,l,ok)=>{lvl[l][1]++;top[t][1]++;if(ok){lvl[l][0]++;top[t][0]++}};
+  let s1=0,s2=0,s3=0;
+  EX.p1.forEach((q,i)=>{const a=AN.mc[i];const ok=a===q.ans;if(ok)s1+=.25;add(q.topic,q.lvl,ok);R.p1.push({ok,a})});
+  EX.p2.forEach((q,i)=>{let k=0;q.items.forEach((it,j)=>{const a=AN.ds[i][j];const ok=a===it.v;if(ok)k++;add(q.topic,it.lvl,ok)});s2+=DSP[k];R.p2.push({k,pt:DSP[k]})});
+  EX.p3.forEach((q,i)=>{const raw=AN.sa[i];const v=raw==null?NaN:parseNum(raw);const ok=!isNaN(v)&&Math.abs(v-q.ans)<(q.dec?0.0011:1e-6);if(ok)s3+=.5;add(q.topic,q.lvl,ok);R.p3.push({ok,raw})});
+  const total=s1+s2+s3;
+  $('#total').textContent=fmt(total);
+  $('#rmsg').innerHTML=`<p>${total>=8?'Rất tốt! Bạn nắm vững nội dung ôn tập.':total>=6.5?'Khá tốt, hãy xem lại các câu chưa đúng bên dưới.':total>=5?'Đạt yêu cầu, nên ôn thêm những chủ đề còn yếu.':'Cần ôn tập thêm. Hãy đọc kĩ lời giải từng câu và làm lại với đề mới.'}</p>`;
+  $('#sums').innerHTML=`<div><b>${fmt(s1)}/3</b><span>Phần I</span></div><div><b>${fmt(s2)}/4</b><span>Phần II</span></div><div><b>${fmt(s3)}/3</b><span>Phần III</span></div>`;
+  $('#anaTopic').innerHTML=`<thead><tr><th>Chủ đề</th><th>Đúng</th><th>Tổng</th><th>Tỉ lệ</th></tr></thead><tbody>${TOPS.map(t=>`<tr><td>${TOP[t]}</td><td>${top[t][0]}</td><td>${top[t][1]}</td><td>${Math.round(100*top[t][0]/top[t][1])}%</td></tr>`).join('')}</tbody>`;
+  $('#anaLvl').innerHTML=`<thead><tr><th>Mức độ</th><th>Đúng</th><th>Tổng</th><th>Tỉ lệ</th></tr></thead><tbody>${[['NB','Nhận biết'],['TH','Thông hiểu'],['VD','Vận dụng']].map(([l,n])=>`<tr><td>${n}</td><td>${lvl[l][0]}</td><td>${lvl[l][1]}</td><td>${lvl[l][1]?Math.round(100*lvl[l][0]/lvl[l][1])+'%':'–'}</td></tr>`).join('')}</tbody>`;
+  const h=store.get(HKEY,[]);const d=new Date();
+  h.unshift({d:`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,s:total,a:s1,b:s2,c:s3});store.set(HKEY,h.slice(0,8));
+  window.__R=R;renderReview();show('result');
+}
+const tag=(t,l)=>`<div class="tags"><span class="tag">${TOPSHORT[t]}</span><span class="tag ${l}">${l}</span></div>`;
+function renderReview(){
+  const R=window.__R,only=$('#onlyWrong').checked;let h='';
+  h+=`<h2>Lời giải chi tiết</h2><h2 style="font-size:1em;color:var(--mute)">Phần I</h2>`;
+  EX.p1.forEach((q,i)=>{const r=R.p1[i];if(only&&r.ok)return;
+    h+=`<article class="q"><div class="rs"><h3>Câu ${i+1}.</h3>${tag(q.topic,q.lvl)}<span class="verdict ${r.ok?'ok':'no'}">${r.ok?'✓ Đúng (+0,25)':(r.a==null?'✗ Chưa trả lời':'✗ Sai')}</span></div><div class="qt">${q.t}</div><div class="opts">${q.opts.map((o,j)=>`<div class="opt ${j===q.ans?'ok':(j===r.a?'no':'')}"><span class="k">${'ABCD'[j]}</span><span>${o}</span></div>`).join('')}</div><div class="why"><b>Đáp án: ${'ABCD'[q.ans]}.</b> ${q.why}</div></article>`});
+  h+=`<h2 style="font-size:1em;color:var(--mute)">Phần II</h2>`;
+  EX.p2.forEach((q,i)=>{const r=R.p2[i];if(only&&r.k===4)return;
+    h+=`<article class="q"><div class="rs"><h3>Câu ${i+1}.</h3><span class="tag">${TOPSHORT[q.topic]}</span><span class="verdict ${r.k===4?'ok':'no'}">Đúng ${r.k}/4 ý (+${fmt(r.pt)})</span></div><div class="qt">${q.stem}</div><div class="sts">${q.items.map((it,j)=>{const a=AN.ds[i][j];const ok=a===it.v;return `<div class="s" style="grid-template-columns:auto 1fr;border-color:var(--${ok?'good':'bad'})"><span class="l">${'abcd'[j]})</span><div style="min-width:0;display:flex;flex-direction:column;gap:6px"><span class="st">${it.t}</span><div class="rs"><span class="tag ${it.lvl}">${it.lvl}</span><span class="verdict ${ok?'ok':'no'}">${ok?'✓':'✗'} Đáp án: ${it.v?'Đúng':'Sai'} · Bạn chọn: ${a==null?'chưa chọn':a?'Đúng':'Sai'}</span></div><div class="why">${it.why}</div></div></div>`}).join('')}</div></article>`});
+  h+=`<h2 style="font-size:1em;color:var(--mute)">Phần III</h2>`;
+  EX.p3.forEach((q,i)=>{const r=R.p3[i];if(only&&r.ok)return;
+    h+=`<article class="q"><div class="rs"><h3>Câu ${i+1}.</h3>${tag(q.topic,q.lvl)}<span class="verdict ${r.ok?'ok':'no'}">${r.ok?'✓ Đúng (+0,5)':(r.raw==null?'✗ Chưa trả lời':'✗ Sai')}</span></div><div class="qt">${q.t}</div><div class="why"><b>Đáp số: ${String(q.dec?q.ans.toFixed(q.dec):q.ans).replace('.',',').replace('-','−')}</b>${r.raw!=null?` · Bạn nhập: ${String(r.raw).replace(/</g,'&lt;')}`:''}<br>${q.why}</div></article>`});
+  if(!h.includes('class="q"'))h+='<div class="card">Bạn đã làm đúng tất cả!</div>';
+  $('#review').innerHTML=h;
+}
+$('#onlyWrong').onchange=renderReview;
+$('#btnStart').onclick=newExam;
+$('#btnNew').onclick=()=>{$('#timed').checked=timed;newExam()};
+$('#btnRetry').onclick=startExam;
+$('#btnHome').onclick=()=>{renderHist();show('home')};
+renderMatrix();renderHist();show('home');
+</script>
+
+</body>
+</html>
