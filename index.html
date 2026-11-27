@@ -127,12 +127,8 @@ table.mx tfoot td{font-weight:700}
 <div class="wrap">
  <!-- HOME -->
  <section id="home" class="part">
-  <div><h1>Đề ôn tập học kì I – Toán 12</h1><p class="sub">Tạo đề ngẫu nhiên theo ma trận đề thi: 3 phần, 22 câu, thang điểm 10 · Chương trình Toán 12 học kì I</p></div>
-  <div class="card" style="display:flex;flex-direction:column;gap:12px">
-   <h2>Cấu trúc đề</h2>
-   <div class="mxs" id="matrix"></div>
-   <p class="sub">NB: nhận biết · TH: thông hiểu · VD: vận dụng. Mỗi lần bấm “Tạo đề” sẽ cho một đề mới, số liệu khác nhau nhưng cùng cấu trúc ma trận.</p>
-  </div>
+  <div><h1>Đề ôn tập học kì I – Toán 12</h1><p class="sub">Đề ngẫu nhiên gồm 3 phần, 22 câu, thang điểm 10 · Chương trình Toán 12 học kì I</p></div>
+  <div class="card"><h2>Cấu trúc đề</h2><p class="sub" style="margin-top:6px">Phần I: 12 câu trắc nghiệm nhiều phương án (3 điểm) · Phần II: 4 câu đúng–sai (4 điểm) · Phần III: 6 câu trả lời ngắn (3 điểm). Mỗi lần bấm “Tạo đề” sẽ cho một đề mới.</p></div>
   <div class="card" style="display:flex;flex-direction:column;gap:12px">
    <label class="chk"><input type="checkbox" id="timed" checked> <span>Tính giờ làm bài: 90 phút (tự động nộp khi hết giờ)</span></label>
    <div class="row"><button class="btn primary" id="btnStart" type="button">Tạo đề và bắt đầu làm bài</button></div>
@@ -160,7 +156,7 @@ table.mx tfoot td{font-weight:700}
    <div class="score"><div><div class="sub">Điểm của bạn</div><div class="big" id="total">0</div></div><div id="rmsg" style="flex:1;min-width:200px"></div></div>
    <div class="sums" id="sums"></div>
   </div>
-  <div class="card"><h2 style="margin-bottom:8px">Phân tích theo chủ đề và mức độ</h2><div class="mxw"><table class="mx" id="anaTopic"></table></div><div class="mxw" style="margin-top:12px"><table class="mx" id="anaLvl"></table></div><p class="sub" style="margin-top:6px">Tính theo số ý/câu làm đúng (mỗi câu trắc nghiệm, mỗi ý đúng–sai và mỗi câu trả lời ngắn là một đơn vị).</p></div>
+  <div class="card"><h2 style="margin-bottom:8px">Phân tích theo chủ đề</h2><div class="mxw"><table class="mx" id="anaTopic"></table></div><p class="sub" style="margin-top:6px">Tính theo số câu/ý làm đúng (mỗi câu trắc nghiệm, mỗi ý đúng–sai và mỗi câu trả lời ngắn là một đơn vị).</p></div>
   <div class="row"><button class="btn primary" id="btnNew" type="button">Tạo đề mới</button><button class="btn" id="btnRetry" type="button">Làm lại đề này</button><button class="btn" id="btnHome" type="button">Về trang đầu</button><label class="chk"><input type="checkbox" id="onlyWrong"> <span>Chỉ xem câu chưa đúng hoàn toàn</span></label></div>
   <div id="review" class="part"></div>
  </section>
@@ -719,12 +715,11 @@ function grade(){
   $('#rmsg').innerHTML=`<p>${total>=8?'Rất tốt! Bạn nắm vững nội dung ôn tập.':total>=6.5?'Khá tốt, hãy xem lại các câu chưa đúng bên dưới.':total>=5?'Đạt yêu cầu, nên ôn thêm những chủ đề còn yếu.':'Cần ôn tập thêm. Hãy đọc kĩ lời giải từng câu và làm lại với đề mới.'}</p>`;
   $('#sums').innerHTML=`<div><b>${fmt(s1)}/3</b><span>Phần I</span></div><div><b>${fmt(s2)}/4</b><span>Phần II</span></div><div><b>${fmt(s3)}/3</b><span>Phần III</span></div>`;
   $('#anaTopic').innerHTML=`<thead><tr><th>Chủ đề</th><th>Đúng</th><th>Tổng</th><th>Tỉ lệ</th></tr></thead><tbody>${TOPS.map(t=>`<tr><td>${TOP[t]}</td><td>${top[t][0]}</td><td>${top[t][1]}</td><td>${Math.round(100*top[t][0]/top[t][1])}%</td></tr>`).join('')}</tbody>`;
-  $('#anaLvl').innerHTML=`<thead><tr><th>Mức độ</th><th>Đúng</th><th>Tổng</th><th>Tỉ lệ</th></tr></thead><tbody>${[['NB','Nhận biết'],['TH','Thông hiểu'],['VD','Vận dụng']].map(([l,n])=>`<tr><td>${n}</td><td>${lvl[l][0]}</td><td>${lvl[l][1]}</td><td>${lvl[l][1]?Math.round(100*lvl[l][0]/lvl[l][1])+'%':'–'}</td></tr>`).join('')}</tbody>`;
   const h=store.get(HKEY,[]);const d=new Date();
   h.unshift({d:`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,s:total,a:s1,b:s2,c:s3});store.set(HKEY,h.slice(0,8));
   window.__R=R;renderReview();show('result');
 }
-const tag=(t,l)=>`<div class="tags"><span class="tag">${TOPSHORT[t]}</span><span class="tag ${l}">${l}</span></div>`;
+const tag=(t,l)=>`<div class="tags"><span class="tag">${TOPSHORT[t]}</span></div>`;
 function renderReview(){
   const R=window.__R,only=$('#onlyWrong').checked;let h='';
   h+=`<h2>Lời giải chi tiết</h2><h2 style="font-size:1em;color:var(--mute)">Phần I</h2>`;
@@ -732,7 +727,7 @@ function renderReview(){
     h+=`<article class="q"><div class="rs"><h3>Câu ${i+1}.</h3>${tag(q.topic,q.lvl)}<span class="verdict ${r.ok?'ok':'no'}">${r.ok?'✓ Đúng (+0,25)':(r.a==null?'✗ Chưa trả lời':'✗ Sai')}</span></div><div class="qt">${q.t}</div><div class="opts">${q.opts.map((o,j)=>`<div class="opt ${j===q.ans?'ok':(j===r.a?'no':'')}"><span class="k">${'ABCD'[j]}</span><span>${o}</span></div>`).join('')}</div><div class="why"><b>Đáp án: ${'ABCD'[q.ans]}.</b> ${q.why}</div></article>`});
   h+=`<h2 style="font-size:1em;color:var(--mute)">Phần II</h2>`;
   EX.p2.forEach((q,i)=>{const r=R.p2[i];if(only&&r.k===4)return;
-    h+=`<article class="q"><div class="rs"><h3>Câu ${i+1}.</h3><span class="tag">${TOPSHORT[q.topic]}</span><span class="verdict ${r.k===4?'ok':'no'}">Đúng ${r.k}/4 ý (+${fmt(r.pt)})</span></div><div class="qt">${q.stem}</div><div class="sts">${q.items.map((it,j)=>{const a=AN.ds[i][j];const ok=a===it.v;return `<div class="s" style="grid-template-columns:auto 1fr;border-color:var(--${ok?'good':'bad'})"><span class="l">${'abcd'[j]})</span><div style="min-width:0;display:flex;flex-direction:column;gap:6px"><span class="st">${it.t}</span><div class="rs"><span class="tag ${it.lvl}">${it.lvl}</span><span class="verdict ${ok?'ok':'no'}">${ok?'✓':'✗'} Đáp án: ${it.v?'Đúng':'Sai'} · Bạn chọn: ${a==null?'chưa chọn':a?'Đúng':'Sai'}</span></div><div class="why">${it.why}</div></div></div>`}).join('')}</div></article>`});
+    h+=`<article class="q"><div class="rs"><h3>Câu ${i+1}.</h3><span class="tag">${TOPSHORT[q.topic]}</span><span class="verdict ${r.k===4?'ok':'no'}">Đúng ${r.k}/4 ý (+${fmt(r.pt)})</span></div><div class="qt">${q.stem}</div><div class="sts">${q.items.map((it,j)=>{const a=AN.ds[i][j];const ok=a===it.v;return `<div class="s" style="grid-template-columns:auto 1fr;border-color:var(--${ok?'good':'bad'})"><span class="l">${'abcd'[j]})</span><div style="min-width:0;display:flex;flex-direction:column;gap:6px"><span class="st">${it.t}</span><div class="rs"><span class="verdict ${ok?'ok':'no'}">${ok?'✓':'✗'} Đáp án: ${it.v?'Đúng':'Sai'} · Bạn chọn: ${a==null?'chưa chọn':a?'Đúng':'Sai'}</span></div><div class="why">${it.why}</div></div></div>`}).join('')}</div></article>`});
   h+=`<h2 style="font-size:1em;color:var(--mute)">Phần III</h2>`;
   EX.p3.forEach((q,i)=>{const r=R.p3[i];if(only&&r.ok)return;
     h+=`<article class="q"><div class="rs"><h3>Câu ${i+1}.</h3>${tag(q.topic,q.lvl)}<span class="verdict ${r.ok?'ok':'no'}">${r.ok?'✓ Đúng (+0,5)':(r.raw==null?'✗ Chưa trả lời':'✗ Sai')}</span></div><div class="qt">${q.t}</div><div class="why"><b>Đáp số: ${String(q.dec?q.ans.toFixed(q.dec):q.ans).replace('.',',').replace('-','−')}</b>${r.raw!=null?` · Bạn nhập: ${String(r.raw).replace(/</g,'&lt;')}`:''}<br>${q.why}</div></article>`});
@@ -744,7 +739,7 @@ $('#btnStart').onclick=newExam;
 $('#btnNew').onclick=()=>{$('#timed').checked=timed;newExam()};
 $('#btnRetry').onclick=startExam;
 $('#btnHome').onclick=()=>{renderHist();show('home')};
-renderMatrix();renderHist();show('home');
+renderHist();show('home');
 </script>
 
 </body>
