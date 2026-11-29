@@ -665,7 +665,7 @@ const $=s=>document.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const HKEY='hk1_hist',UKEY='hk1_user',QKEY='hk1_queue';
 /* === DÁN ĐƯỜNG LINK GOOGLE APPS SCRIPT (kết thúc bằng /exec) VÀO GIỮA HAI DẤU NHÁY ĐỂ GIÁO VIÊN NHẬN KẾT QUẢ === */
-const SHEET_URL='';
+const SHEET_URL='https://script.google.com/macros/s/AKfycbw3lNqLJPvTBShJRQULOi1WO5jmwjZJo_arspi7DtpnFLPdLnOOMKkhKT_feK1m51cshA/exec';
 let WHO=store.get(UKEY,{name:'',cls:''}),AID='',T0=0,LEFT=0;
 function post(p){
   if(!SHEET_URL)return Promise.resolve(false);
