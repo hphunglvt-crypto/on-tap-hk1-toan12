@@ -117,6 +117,9 @@ table.mx tfoot td{font-weight:700}
 .rs{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
 .hist{display:flex;flex-direction:column;gap:6px;font-size:.9em}
 .hist div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:4px 0}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:.88em;color:var(--mute);font-weight:600;flex:1 1 200px;min-width:0}
+.fld input{font:500 1em var(--sans);padding:9px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.fld input:focus{border-color:var(--accent);outline:none}
 .chk{display:flex;gap:8px;align-items:center;cursor:pointer}
 .chk input{width:18px;height:18px;accent-color:var(--accent)}
 </style>
@@ -130,6 +133,12 @@ table.mx tfoot td{font-weight:700}
   <div><h1>Đề ôn tập học kì I – Toán 12</h1><p class="sub">Đề ngẫu nhiên gồm 3 phần, 22 câu, thang điểm 10 · Chương trình Toán 12 học kì I</p></div>
   <div class="card"><h2>Cấu trúc đề</h2><p class="sub" style="margin-top:6px">Phần I: 12 câu trắc nghiệm nhiều phương án (3 điểm) · Phần II: 4 câu đúng–sai (4 điểm) · Phần III: 6 câu trả lời ngắn (3 điểm). Mỗi lần bấm “Tạo đề” sẽ cho một đề mới.</p></div>
   <div class="card" style="display:flex;flex-direction:column;gap:12px">
+   <h2>Thông tin học sinh</h2>
+   <div class="row" style="align-items:flex-start"><label class="fld">Họ và tên<input id="stName" type="text" autocomplete="name" maxlength="50" placeholder="Nguyễn Văn A"></label><label class="fld">Lớp<input id="stCls" type="text" autocomplete="off" maxlength="12" placeholder="12A1"></label></div>
+   <p class="sub" id="whoErr" style="color:var(--bad)" hidden></p>
+   <p class="sub" id="whoNote"></p>
+  </div>
+  <div class="card" style="display:flex;flex-direction:column;gap:12px">
    <label class="chk"><input type="checkbox" id="timed" checked> <span>Tính giờ làm bài: 90 phút (tự động nộp khi hết giờ)</span></label>
    <div class="row"><button class="btn primary" id="btnStart" type="button">Tạo đề và bắt đầu làm bài</button></div>
   </div>
@@ -139,7 +148,7 @@ table.mx tfoot td{font-weight:700}
  <!-- EXAM -->
  <section id="exam" hidden class="part">
   <div class="bar">
-   <div class="row"><span class="chip" id="chipTime">⏱ <b id="clock">90:00</b></span><span class="chip">Đã làm <b id="done">0</b>/22</span></div>
+   <div class="row"><span class="chip" id="chipTime">⏱ <b id="clock">90:00</b></span><span class="chip">Đã làm <b id="done">0</b>/22</span><span class="chip" id="chipWho"></span></div>
    <button class="btn primary" id="btnSubmit" type="button">Nộp bài</button>
   </div>
   <div class="banner" id="warn" hidden>
@@ -153,7 +162,7 @@ table.mx tfoot td{font-weight:700}
  <!-- RESULT -->
  <section id="result" hidden class="part">
   <div class="card">
-   <div class="score"><div><div class="sub">Điểm của bạn</div><div class="big" id="total">0</div></div><div id="rmsg" style="flex:1;min-width:200px"></div></div>
+   <p class="sub" id="whoRes" style="margin-bottom:8px"></p><div class="score"><div><div class="sub">Điểm của bạn</div><div class="big" id="total">0</div></div><div id="rmsg" style="flex:1;min-width:200px"></div></div><p class="sub" id="sendStat" style="margin-top:8px"></p>
    <div class="sums" id="sums"></div>
   </div>
   <div class="card"><h2 style="margin-bottom:8px">Phân tích theo chủ đề</h2><div class="mxw"><table class="mx" id="anaTopic"></table></div><p class="sub" style="margin-top:6px">Tính theo số câu/ý làm đúng (mỗi câu trắc nghiệm, mỗi ý đúng–sai và mỗi câu trả lời ngắn là một đơn vị).</p></div>
@@ -654,7 +663,16 @@ function genExam(){
 
 const $=s=>document.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const HKEY='hk1_hist';
+const HKEY='hk1_hist',UKEY='hk1_user',QKEY='hk1_queue';
+/* === DÁN ĐƯỜNG LINK GOOGLE APPS SCRIPT (kết thúc bằng /exec) VÀO GIỮA HAI DẤU NHÁY ĐỂ GIÁO VIÊN NHẬN KẾT QUẢ === */
+const SHEET_URL='';
+let WHO=store.get(UKEY,{name:'',cls:''}),AID='',T0=0,LEFT=0;
+function post(p){
+  if(!SHEET_URL)return Promise.resolve(false);
+  return fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)}).then(()=>true).catch(()=>{const q=store.get(QKEY,[]);q.push(p);store.set(QKEY,q.slice(-30));return false});
+}
+function flushQueue(){const q=store.get(QKEY,[]);if(!q.length||!SHEET_URL)return;store.set(QKEY,[]);q.forEach(p=>post(p))}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&AID&&!graded&&!$('#exam').hidden)LEFT++});
 let EX=null,AN=null,deadline=0,timer=null,timed=true,graded=false;
 const LV=['NB','TH','VD'];
 const TOPS=['KS','VT','TK','NH'];
@@ -682,6 +700,9 @@ function renderHist(){
 /* ----- làm bài ----- */
 function newExam(){EX=genExam();startExam()}
 function startExam(){
+  AID=Date.now().toString(36)+Math.random().toString(36).slice(2,6);T0=Date.now();LEFT=0;
+  post({type:'start',id:AID,name:WHO.name,cls:WHO.cls,at:new Date().toISOString()});
+  $('#chipWho').textContent=WHO.name+' · '+WHO.cls;
   AN={mc:{},ds:EX.p2.map(()=>({})),sa:{}};graded=false;timed=$('#timed').checked;
   renderPaper();show('exam');$('#warn').hidden=true;
   clearInterval(timer);
@@ -693,7 +714,7 @@ function tick(){
   const s=Math.max(0,Math.round((deadline-Date.now())/1000));
   $('#clock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
   $('#chipTime').classList.toggle('low',s<300);
-  if(s<=0){clearInterval(timer);grade()}
+  if(s<=0){clearInterval(timer);grade(true)}
 }
 function renderPaper(){
   let h=`<section class="part"><h2>PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn <small>(3,0 điểm)</small></h2><p class="note">Thí sinh trả lời từ câu 1 đến câu 12. Mỗi câu hỏi thí sinh chỉ chọn một phương án.</p>`;
@@ -733,7 +754,7 @@ function parseNum(s){
   s=String(s).trim().replace(/\s+/g,'').replace(/[−–]/g,'-').replace(',','.');
   if(!/^-?\d+(\.\d+)?$/.test(s))return NaN;return Number(s);
 }
-function grade(){
+function grade(auto){
   if(graded)return;graded=true;clearInterval(timer);
   const R={p1:[],p2:[],p3:[]};
   const lvl={NB:[0,0],TH:[0,0],VD:[0,0]},top={};TOPS.forEach(t=>top[t]=[0,0]);
@@ -749,7 +770,14 @@ function grade(){
   $('#anaTopic').innerHTML=`<thead><tr><th>Chủ đề</th><th>Đúng</th><th>Tổng</th><th>Tỉ lệ</th></tr></thead><tbody>${TOPS.map(t=>`<tr><td>${TOP[t]}</td><td>${top[t][0]}</td><td>${top[t][1]}</td><td>${Math.round(100*top[t][0]/top[t][1])}%</td></tr>`).join('')}</tbody>`;
   const h=store.get(HKEY,[]);const d=new Date();
   h.unshift({d:`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,s:total,a:s1,b:s2,c:s3});store.set(HKEY,h.slice(0,8));
-  window.__R=R;renderReview();show('result');
+  window.__R=R;renderReview();
+  $('#whoRes').textContent='Học sinh: '+WHO.name+' – Lớp '+WHO.cls;
+  const payload={type:'submit',id:AID,name:WHO.name,cls:WHO.cls,at:new Date().toISOString(),secs:Math.round((Date.now()-T0)/1000),auto:!!auto,left:LEFT,
+    score:Number(total.toFixed(2)),p1:s1,p2:s2,p3:s3,
+    mc:R.p1.map(r=>r.ok?'Đ':(r.a==null?'-':'S')).join(''),ds:R.p2.map(r=>r.k).join(','),sa:R.p3.map(r=>r.ok?'Đ':(r.raw==null?'-':'S')).join(''),
+    topics:TOPS.map(t=>TOPSHORT[t]+' '+top[t][0]+'/'+top[t][1]).join('; ')};
+  if(SHEET_URL){$('#sendStat').textContent='Đang gửi kết quả cho giáo viên…';post(payload).then(ok=>{$('#sendStat').textContent=ok?'Kết quả đã được gửi cho giáo viên.':'Chưa gửi được kết quả (có thể mất mạng). Hệ thống sẽ tự gửi lại lần sau khi em mở trang.'})}else $('#sendStat').textContent='';
+  show('result');
 }
 const tag=(t,l)=>`<div class="tags"><span class="tag">${TOPSHORT[t]}</span></div>`;
 function renderReview(){
@@ -767,11 +795,17 @@ function renderReview(){
   $('#review').innerHTML=h;
 }
 $('#onlyWrong').onchange=renderReview;
-$('#btnStart').onclick=newExam;
+$('#stName').value=WHO.name;$('#stCls').value=WHO.cls;
+$('#whoNote').textContent=SHEET_URL?'Kết quả và nhật ký làm bài (thời gian bắt đầu, nộp bài, số lần rời khỏi trang) sẽ được gửi cho giáo viên.':'Họ tên và lớp được hiển thị cùng kết quả làm bài.';
+$('#btnStart').onclick=()=>{
+  const n=$('#stName').value.trim().replace(/\s+/g,' '),c=$('#stCls').value.trim().toUpperCase();
+  if(!n||!c){$('#whoErr').textContent='Vui lòng nhập đầy đủ họ tên và lớp trước khi làm bài.';$('#whoErr').hidden=false;(n?$('#stCls'):$('#stName')).focus();return}
+  $('#whoErr').hidden=true;WHO={name:n,cls:c};store.set(UKEY,WHO);newExam();
+};
 $('#btnNew').onclick=()=>{$('#timed').checked=timed;newExam()};
 $('#btnRetry').onclick=startExam;
 $('#btnHome').onclick=()=>{renderHist();show('home')};
-renderHist();show('home');
+renderHist();flushQueue();show('home');
 </script>
 
 </body>
