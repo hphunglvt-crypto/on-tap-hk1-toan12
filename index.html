@@ -1054,29 +1054,31 @@ KSreC.NB[3].grp='mono';KSreC.TH[2].grp='mono';KSreC.TH[0].grp='ext';KSreC.TH[1].
 KSreH.TH[1].grp='min';KSreH.TH[2].grp='min';KSreH.VD[0].grp='cost';KSreH.VD[1].grp='cost';
 const KSR_DEF=()=>{if(Math.random()<.6){const r=ksCubicReal();return{c:r,stem:r.stem,pools:KSreC}}const r=ksHomReal();return{c:r,stem:r.stem,pools:KSreH}};
 
-/* ===== Vectơ: DS thực tế (drone, lực) ===== */
+/* ===== Vectơ: DS thực tế (trạm, dây cáp, mảnh đất) – không dùng khái niệm vật lý ===== */
 const VTre={
  NB:[
-  (c,t)=>({t:`Hành trình bay của drone từ A đến B được biểu diễn bởi vectơ ${V('AB')} có tọa độ ${t?P3(...c.AB):P3(...sub3(c.A,c.B))}.`,why:`${V('AB')} = (x<sub>B</sub> − x<sub>A</sub>; y<sub>B</sub> − y<sub>A</sub>; z<sub>B</sub> − z<sub>A</sub>) = ${P3(...c.AB)}.`}),
-  (c,t)=>{const l=len2(c.AB);return{t:`Quãng đường bay thẳng từ A đến B dài ${t?sq(l):sq(l+pick([-3,-2,2,3,5]))} mét.`,why:`AB = |${V('AB')}| = √(${c.AB.map(x=>PR(x)+'²').join(' + ')}) = √${l} = ${sq(l)} (m).`}},
-  (c,t)=>({t:`Trạm điều khiển đặt tại trung điểm M của đoạn AB có tọa độ ${t?P3(...c.M):P3(...add3(c.A,c.B))}.`,why:`M = ${P3(...c.M)} (trung bình cộng từng tọa độ của A và B).`}),
+  (c,t)=>({t:`Vectơ ${V('AB')} biểu diễn đoạn dây cáp nối trạm A với trạm B có tọa độ ${t?P3(...c.AB):P3(...sub3(c.A,c.B))}.`,why:`${V('AB')} = (x<sub>B</sub> − x<sub>A</sub>; y<sub>B</sub> − y<sub>A</sub>; z<sub>B</sub> − z<sub>A</sub>) = ${P3(...c.AB)}.`}),
+  (c,t)=>{const l=len2(c.AB);return{t:`Đoạn dây cáp nối A và B dài ${t?sq(l):sq(l+pick([-3,-2,2,3,5]))} mét.`,why:`AB = |${V('AB')}| = √(${c.AB.map(x=>PR(x)+'²').join(' + ')}) = √${l} = ${sq(l)} (m).`}},
+  (c,t)=>({t:`Trạm trung chuyển đặt tại trung điểm M của đoạn AB có tọa độ ${t?P3(...c.M):P3(...add3(c.A,c.B))}.`,why:`M = ${P3(...c.M)} (trung bình cộng từng tọa độ của A và B).`}),
   (c,t)=>({t:`Trạm trung tâm đặt tại trọng tâm G của tam giác ABC có tọa độ ${t?P3(...c.G):P3(...[0,1,2].map(i=>c.A[i]+c.B[i]+c.C[i]))}.`,why:`G = ${P3(...c.G)} (trung bình cộng tọa độ ba đỉnh).`}),
-  (c,t)=>({t:`Độ lớn của lực gió ${V('F')} bằng ${t?c.lu:c.lu+pick([-1,1,2])} N.`,why:`|${V('F')}| = √(${c.u.map(x=>PR(x)+'²').join(' + ')}) = √${len2(c.u)} = ${c.lu} (N).`})
+  (c,t)=>({t:`Vectơ ${V('AC')} biểu diễn đoạn dây cáp nối trạm A với trạm C có tọa độ ${t?P3(...c.AC):P3(...sub3(c.C,c.A).map((x,i)=>i===1?x+pick([-2,2]):x))}.`,why:`${V('AC')} = ${P3(...c.AC)}.`})
  ],
  TH:[
-  (c,t)=>{const W=dot3(c.u,c.AB);return{t:`Công của lực gió ${V('F')} sinh ra khi drone bay từ A đến B bằng ${N(t?W:W+pick([-6,-4,-2,2,4,6]))} J.`,why:`A = ${V('F')} · ${V('AB')} = ${P3(...c.u)} · ${P3(...c.AB)} = ${N(W)} (J).`,grp:'W'}},
   (c,t)=>{const D=sub3(add3(c.A,c.C),c.B),Dw=sub3(add3(c.B,c.C),c.A);return{t:`Để ABCD là một hình bình hành thì trạm D phải đặt tại vị trí có tọa độ ${t?P3(...D):P3(...Dw)}.`,why:`ABCD là hình bình hành ⇔ ${V('AD')} = ${V('BC')} ⇒ D = A + ${V('BC')} = ${P3(...D)}.`}},
   (c,t)=>{const l=len2(sub3(c.Mbc,c.A));return{t:`Gọi M′ là trung điểm của BC. Khoảng cách từ trạm A đến M′ bằng ${t?sq(l):sq(l+pick([-3,-2,-1,1,2,3]))} mét.`,why:`M′ = ${P3(...c.Mbc)}, ${V('AM′')} = ${P3(...sub3(c.Mbc,c.A))} nên AM′ = √${l} = ${sq(l)} (m).`}},
-  (c,t)=>{const W=dot3(c.u,c.AB),tr=W>0?'nhọn':W<0?'tù':'vuông',all=['nhọn','tù','vuông'].filter(x=>x!==tr),x=t?tr:pick(all);return{t:`Góc giữa hướng bay ${V('AB')} và lực gió ${V('F')} là góc ${x}.`,why:`${V('F')} · ${V('AB')} = ${N(W)} ${W>0?'> 0':W<0?'< 0':'= 0'} nên góc giữa hai vectơ là góc ${tr}.`,grp:'W'}}
+  (c,t)=>{const K=2*c.B.map((x,i)=>x).reduce((a,x,i)=>a,0);const E=sub3(mul3(2,c.B),c.A);return{t:`Trạm E đặt đối xứng với trạm A qua trạm B thì E có tọa độ ${t?P3(...E):P3(...sub3(mul3(2,c.A),c.B))}.`,why:`B là trung điểm của AE nên E = 2B − A = ${P3(...E)}.`}},
+  (c,t)=>{const k=dot3(c.AB,c.AC);return{t:`Tích vô hướng ${V('AB')} · ${V('AC')} = ${N(t?k:k+pick([-4,-2,2,4]))}.`,why:`${V('AB')} · ${V('AC')} = ${P3(...c.AB)} · ${P3(...c.AC)} = ${N(k)}.`}}
  ],
  VD:[
-  (c,t)=>{const T=ri(2,5),P=add3(c.A,mul3(T,c.v)),Pw=P.map((x,i)=>i===ri(0,2)?x+pick([-2,-1,1,2]):x);const same=Pw.every((x,i)=>x===P[i]);return{t:`Nếu drone xuất phát từ A và bay với vận tốc không đổi ${V('w')} = ${P3(...c.v)} (m/s) thì sau ${T} giây nó ở vị trí có tọa độ ${t||same?P3(...P):P3(...Pw)}.`,why:`Vị trí sau ${T} giây: A + ${T}·${V('w')} = ${P3(...c.A)} + ${P3(...mul3(T,c.v))} = ${P3(...P)}.`,ck:()=>true}},
-  (c,t)=>{const W2=dot3(add3(c.u,c.v),c.AB);return{t:`Nếu drone chịu thêm một lực ${V('F')}<sub>2</sub> = ${P3(...c.v)} (N) thì tổng công của hai lực ${V('F')} và ${V('F')}<sub>2</sub> khi drone bay từ A đến B bằng ${N(t?W2:W2+pick([-6,-4,-2,2,4,6]))} J.`,why:`Tổng công = (${V('F')} + ${V('F')}<sub>2</sub>) · ${V('AB')} = ${P3(...add3(c.u,c.v))} · ${P3(...c.AB)} = ${N(W2)} (J).`}},
-  (c,t)=>{const K=len2(add3(c.u,c.v));return{t:`Hợp lực của ${V('F')} và ${V('F')}<sub>2</sub> = ${P3(...c.v)} (N) có độ lớn bằng ${t?sq(K):sq(K+pick([-3,-2,2,3,5]))} N.`,why:`${V('F')} + ${V('F')}<sub>2</sub> = ${P3(...add3(c.u,c.v))} nên độ lớn bằng √${K} = ${sq(K)} (N).`}}
+  (c,t)=>{const K=len2(cross3(c.AB,c.AC));if(K<=0)throw new Error('area');const K2=t?K:K+pick([-3,-2,2,3,5]);if(K2<=0)throw new Error('area');return{t:`Mảnh đất hình tam giác có ba đỉnh là các trạm A, B, C có diện tích bằng ${fr(sq(K2),2)} (m<sup>2</sup>).`,why:`|${V('AB')}|<sup>2</sup>·|${V('AC')}|<sup>2</sup> − (${V('AB')}·${V('AC')})<sup>2</sup> = ${N(len2(c.AB)*len2(c.AC))} − ${N(dot3(c.AB,c.AC)**2)} = ${N(K)}. Do đó S = ${fr('1',2)}√${N(K)} = ${fr(sq(K),2)}.`}},
+  (c,t)=>{const idx=[0,1,2].filter(i=>c.AB[i]!==0);if(!idx.length)throw new Error('ab');const i=pick(idx),pl=['(Oyz)','(Oxz)','(Oxy)'][i],r=R(-c.A[i],c.AB[i]);
+    const M=[0,1,2].map(j=>R(c.A[j]*r[1]+c.AB[j]*r[0],r[1])),Mw=[0,1,2].map(j=>j===i?[0,1]:R(c.A[j]*r[1]-c.AB[j]*r[0],r[1]));
+    const f=m=>`(${m.map(z=>frS(z[0],z[1])).join('; ')})`;
+    return{t:`Đoạn dây cáp AB khi kéo dài sẽ cắt mặt phẳng ${pl} tại điểm ${t?f(M):f(Mw)}.`,why:`Điểm M thuộc đường thẳng AB nên M = A + t·${V('AB')}. M thuộc ${pl} ⇔ ${['x','y','z'][i]}<sub>M</sub> = 0 ⇔ ${N(c.A[i])} + t·${PR(c.AB[i])} = 0 ⇔ t = ${frS(r[0],r[1])}. Suy ra M = ${f(M)}.`}}
  ]
 };
-VTre.TH[0].grp='W';VTre.TH[3].grp='W';
-const VTR_DEF=()=>{const c=vecCtx();return{c,stem:`Trong không gian Oxyz (đơn vị: mét), ba trạm quan sát được đặt tại các vị trí A${P3(...c.A)}, B${P3(...c.B)}, C${P3(...c.C)}. Một chiếc drone bay thẳng từ trạm A đến trạm B, trong lúc bay chịu tác dụng của một lực gió không đổi ${V('F')} = ${P3(...c.u)} (đơn vị: N).`,pools:VTre}};
+VTre.TH[0].grp='D';
+const VTR_DEF=()=>{const c=vecCtx();return{c,stem:`Trong không gian Oxyz (đơn vị: mét), ba trạm quan sát được đặt tại các vị trí A${P3(...c.A)}, B${P3(...c.B)}, C${P3(...c.C)}. Người ta căng các đoạn dây cáp nối các trạm với nhau.`,pools:VTre}};
 
 /* ===== Phần III: Số đặc trưng thực tế ===== */
 SA.TK.TH.length=0;SA.TK.VD=[];
@@ -1124,20 +1126,22 @@ function attempt(fn,n=30){let e;for(let i=0;i<n;i++){try{return fn()}catch(x){e=
 function mcOK(q){return q.opts.length===4&&new Set(q.opts).size===4&&q.ans>=0&&!/NaN|undefined|Infinity/.test(q.opts.join('')+q.t+q.why)}
 const pickN=(a,n)=>shuffle(a.slice()).slice(0,n);
 function genExam(){
+  genExam._u=new Set();
   const p1=[],p2=[],p3=[];
   const addMC=(tp,lv,fn)=>{const q=attempt(()=>{const x=build(fn());if(!mcOK(x))throw new Error('mc '+tp+lv);return x});p1.push({kind:'mc',topic:tp,lvl:lv,t:q.t,opts:q.opts,ans:q.ans,why:q.why})};
-  /* Phần I: 10 câu nhận biết + 2 câu thông hiểu */
-  shuffle([...pickN(MC.KS.GNB,2),...pickN(MC.KS.NB,2)]).forEach(f=>addMC('KS','NB',f));
-  addMC('KS','TH',pick([...MC.KS.TH,...MC.KS.GTH,...MC.KS.GTH]));
-  pickN(MC.VT.NB,4).forEach(f=>addMC('VT','NB',f));
+  /* Phần I (cấu trúc 02.12.2026): KS 3NB+2TH; VT 3NB+1TH; TK 2NB+1TH */
+  shuffle([pick(MC.KS.GNB),...pickN(MC.KS.NB,2)]).forEach(f=>addMC('KS','NB',f));
+  {const t1=pick(MC.KS.GTH),rest=[...MC.KS.TH,...MC.KS.GTH].filter(f=>f!==t1);shuffle([t1,pick(rest)]).forEach(f=>addMC('KS','TH',f))}
+  pickN(MC.VT.NB,3).forEach(f=>addMC('VT','NB',f));
+  addMC('VT','TH',pick(MC.VT.TH));
   pickN(MC.TK.NB,2).forEach(f=>addMC('TK','NB',f));
   addMC('TK','TH',pick(MC.TK.TH));
   /* Phần II: 4 câu: 1 thuần túy, 3 thực tế; mỗi câu 1–2 ý NB; đúng 1 ý VD */
   const kinds=[pick(['KSp','VTp']),'KSr','VTr','TK'].sort((a,b)=>DS_ORDER[a]-DS_ORDER[b]);
-  const nbs=shuffle([2,1,2,1]),vdAt=ri(0,3);
+  const lv3=shuffle([[2,2,0],[2,1,1],[1,2,1]]);let li=0;
   kinds.forEach((kd,qi)=>{
     const d=attempt(()=>DSDEF[kd]());
-    const need={NB:nbs[qi],VD:qi===vdAt?1:0};need.TH=4-need.NB-need.VD;
+    const need=kd==='TK'?{NB:3,TH:1,VD:0}:(([a,b,c])=>({NB:a,TH:b,VD:c}))(lv3[li++]);
     let items=[];const usedG=new Set();
     for(const l of ['VD','TH','NB']){
       if(!need[l])continue;
@@ -1149,7 +1153,7 @@ function genExam(){
     p2.push({kind:'ds',topic:DS_TOPIC[kd],stem:d.stem,items:shuffle(items)});
   });
   /* Phần III: toàn bộ thực tế; 3 câu thông hiểu rồi 3 câu vận dụng */
-  [['KS','TH'],['VT','TH'],['TK','TH'],['KS','VD'],['VT','VD'],['TK','VD']].forEach(([tp,lv])=>{const f=pick(SA[tp][lv]);const q=attempt(()=>{const x=f();if(/NaN|undefined|Infinity/.test(x.t+x.why)||!isFinite(x.ans))throw new Error('sa');return x});p3.push({kind:'sa',topic:tp,lvl:lv,t:q.t,ans:q.ans,dec:q.dec,why:q.why,ck:q.ck})});
+  [['KS','TH'],['KS','TH'],['VT','TH'],['TK','TH'],['KS','VD'],['VT','VD']].forEach(([tp,lv])=>{const usedF=genExam._u||(genExam._u=new Set());const cand=SA[tp][lv].filter(x=>!usedF.has(x));const f=pick(cand.length?cand:SA[tp][lv]);usedF.add(f);const q=attempt(()=>{const x=f();if(/NaN|undefined|Infinity/.test(x.t+x.why)||!isFinite(x.ans))throw new Error('sa');return x});p3.push({kind:'sa',topic:tp,lvl:lv,t:q.t,ans:q.ans,dec:q.dec,why:q.why,ck:q.ck})});
   return{p1,p2,p3};
 }
 
@@ -1189,6 +1193,34 @@ SA.KS.VD.push(()=>{const lam=ri(1,3),Q=ri(3,12),C0=ri(2,9)*10,ans=3*lam*Q+C0,cl=
   return{t:`Một doanh nghiệp sản xuất có hàm sản xuất Q = ∛(K<sup>2</sup>·L), trong đó K, L lần lượt là số đơn vị vốn và số đơn vị lao động doanh nghiệp thuê, Q là số sản phẩm làm ra. Giá thuê một đơn vị vốn là 2, giá thuê một đơn vị lao động là ${cl} (đơn vị: trăm USD) và chi phí cố định là ${C0} (trăm USD). Doanh nghiệp dự định sản xuất ${Q} sản phẩm. Hỏi tổng chi phí tối thiểu doanh nghiệp phải chi là bao nhiêu trăm USD?`,ans,dec:0,
    why:`Q = ∛(K<sup>2</sup>L) ⇒ L = ${Q**3}/K<sup>2</sup>. Tổng chi phí F(K) = 2K + ${cl}·${Q**3}/K<sup>2</sup> + ${C0}. F′(K) = 2 − ${2*cl*Q**3}/K<sup>3</sup> = 0 ⇔ K = ${lam*Q}. Lập bảng biến thiên: F nhỏ nhất khi K = ${lam*Q}, F = ${2*lam*Q} + ${lam*Q} + ${C0} = ${ans}.`,
    ck:()=>{let mn=1e18;for(let K=.05;K<400;K+=.001)mn=Math.min(mn,2*K+cl*Q**3/(K*K)+C0);return Math.abs(mn-ans)<.01}}});
+
+/* Phần I – Vectơ, mức thông hiểu */
+MC.VT.TH.length=0;
+MC.VT.TH.push(()=>{for(let tr=0;tr<2000;tr++){const m0=ri(-5,5),a=nz(-3,3),b=ri(-4,4),c=ri(-4,4),d=ri(-4,4),e=ri(-4,4);if(a*m0+b*d+c*e!==0)continue;
+  return{t:`Trong không gian Oxyz, cho hai vectơ ${V('a')} = ${P3(a,b,c)} và ${V('b')} = ${P3('m',d,e)}. Tìm giá trị của m để ${V('a')} vuông góc với ${V('b')}.`,correct:N(m0),wrongs:[N(-m0),N(m0+1),N(m0-2),N(2*m0+1)],pad:()=>N(ri(-9,9)),why:`${V('a')} ⊥ ${V('b')} ⇔ ${V('a')} · ${V('b')} = 0 ⇔ ${N(a)}·m + ${N(b)}·${N(d)} + ${N(c)}·${N(e)} = 0 ⇔ m = ${N(m0)}.`}}
+  throw new Error('perp')});
+MC.VT.TH.push(()=>{const c=vecCtx(),g=(x,y)=>{const f=(p,q)=>q?f(q,p%q):Math.abs(p);const d=f(x,y)||1;return[x/d,y/d]},[n,d]=g(c.duv,c.lu*c.lv);
+  const fx=(p,q)=>frS(p,q),ws=[g(-c.duv,c.lu*c.lv),g(c.duv+1,c.lu*c.lv),g(c.duv,c.lu*c.lv+1),g(2*c.duv,c.lu*c.lv)];
+  return{t:`Trong không gian Oxyz, cho hai vectơ ${V('u')} = ${P3(...c.u)} và ${V('v')} = ${P3(...c.v)}. Côsin của góc giữa hai vectơ ${V('u')} và ${V('v')} bằng:`,correct:fx(n,d),wrongs:ws.map(w=>fx(w[0],w[1])),pad:()=>fx(ri(-5,5),ri(6,12)),why:`cos(${V('u')}, ${V('v')}) = ${fr(`${V('u')} · ${V('v')}`,`|${V('u')}|·|${V('v')}|`)} = ${fr(N(c.duv),`${c.lu}·${c.lv}`)} = ${fx(n,d)}.`}});
+MC.VT.TH.push(()=>{const c=vecCtx(),D=sub3(add3(c.A,c.C),c.B),ws=[sub3(add3(c.B,c.C),c.A),add3(add3(c.A,c.B),c.C),sub3(add3(c.A,c.B),c.C),add3(c.A,sub3(c.C,c.A))];
+  return{t:`Trong không gian Oxyz, cho ba điểm A${P3(...c.A)}, B${P3(...c.B)}, C${P3(...c.C)}. Tọa độ điểm D sao cho ABCD là hình bình hành là:`,correct:P3(...D),wrongs:ws.map(w=>P3(...w)),pad:()=>P3(ri(-6,6),ri(-6,6),ri(-6,6)),why:`ABCD là hình bình hành ⇔ ${V('AD')} = ${V('BC')} ⇔ D = A + C − B = ${P3(...D)}.`}});
+MC.VT.TH.push(()=>{const c=vecCtx(),k=pick([2,3]),w=sub3(mul3(k,c.u),c.v),l=len2(w);
+  return{t:`Trong không gian Oxyz, cho hai vectơ ${V('u')} = ${P3(...c.u)} và ${V('v')} = ${P3(...c.v)}. Độ dài của vectơ ${k}${V('u')} − ${V('v')} bằng:`,correct:sq(l),wrongs:[sq(l+pick([2,3,5])),sq(len2(add3(mul3(k,c.u),c.v))),sq(len2(sub3(c.u,c.v))),sq(Math.max(1,l-pick([1,2,4])))].filter(x=>x!==sq(l)),pad:()=>sq(ri(5,90)),why:`${k}${V('u')} − ${V('v')} = ${P3(...w)} nên |${k}${V('u')} − ${V('v')}| = √${l} = ${sq(l)}.`}});
+
+/* ===== Bỏ các bài toán vật lý (vận tốc, lực, công) khỏi vectơ; thay bằng bài toán hình học thực tế ===== */
+const PHYS=/vận tốc|tốc độ|lực|công của|Công|m\/s|gió|hợp lực/;
+const isPhys=f=>{for(let i=0;i<6;i++){try{if(PHYS.test(String(f().t)))return true}catch(e){}}return false};
+SA.VT.TH=SA.VT.TH.filter(f=>!isPhys(f));SA.VT.VD=SA.VT.VD.filter(f=>!isPhys(f));
+SA.VT.VD.push(()=>{for(let tr=0;tr<500;tr++){const a=ri(2,4),n=ri(3,5),e=4*n,f=ri(8,14);const L=Math.sqrt(2*e*e+(f-a)**2)*10;if(!okR(L,0)||f===a)continue;
+  return{t:`Tại một khu du lịch, người ta thiết kế hệ thống cáp treo đi từ ngọn đồi A sang ngọn đồi E. Trên bản thiết kế, hai ngọn đồi được đặt trong hệ trục tọa độ Oxyz với đơn vị trên mỗi trục là 10 m, mặt đất là mặt phẳng (Oxy), A(0; 0; ${a}) và E(${e}; ${e}; ${f}). Tính chiều dài đường cáp treo từ A đến E (đơn vị: mét, làm tròn đến hàng đơn vị).`,ans:Math.round(L),dec:0,why:`${V('AE')} = ${P3(e,e,f-a)}, AE = √(${e}<sup>2</sup> + ${e}<sup>2</sup> + ${f-a}<sup>2</sup>) = √${2*e*e+(f-a)**2} (đơn vị 10 m). Chiều dài thực tế là ${dc(L,1)} m ≈ ${Math.round(L)} m.`,ck:()=>Math.abs(Math.hypot(e,e,f-a)*10-L)<1e-9}}
+  throw new Error('cap')});
+SA.VT.VD.push(()=>{for(let tr=0;tr<500;tr++){const d=[nz(-3,3),nz(-3,3),nz(1,3)],M=[ri(-5,5),ri(-5,5)],p=ri(1,3),q=ri(1,3);
+  const A=[M[0]+p*d[0],M[1]+p*d[1],p*d[2]],B=[M[0]-q*d[0],M[1]-q*d[1],-q*d[2]];
+  return{t:`Trong không gian Oxyz (đơn vị: mét; mặt đất là mặt phẳng (Oxy)), một sợi dây cáp thẳng nối hai điểm A${P3(...A)} và B${P3(...B)} nằm ở hai phía của mặt đất (dây xuyên qua một lỗ nhỏ trên mặt đất). Gọi M(a; b; 0) là điểm dây đi qua mặt đất. Tính a + b.`,ans:M[0]+M[1],dec:0,why:`M thuộc đường thẳng AB nên M = A + t·${V('AB')}, với ${V('AB')} = ${P3(...sub3(B,A))}. Vì z<sub>M</sub> = 0 nên ${N(A[2])} + t·${PR(B[2]-A[2])} = 0 ⇒ t = ${frS(p,p+q)}. Suy ra M = ${P3(M[0],M[1],0)} và a + b = ${N(M[0]+M[1])}.`,ck:()=>{const t=A[2]/(A[2]-B[2]);return Math.abs(A[0]+t*(B[0]-A[0])+A[1]+t*(B[1]-A[1])-(M[0]+M[1]))<1e-9}}}
+  throw new Error('wire')});
+SA.VT.VD.push(()=>{for(let tr=0;tr<800;tr++){const c=vecCtx(),S=.5*Math.sqrt(len2(cross3(c.AB,c.AC)));if(!okR(S,1)||S<1)continue;
+  return{t:`Một mảnh đất hình tam giác có ba đỉnh được xác định trong hệ tọa độ Oxyz (đơn vị: mét) là A${P3(...c.A)}, B${P3(...c.B)}, C${P3(...c.C)}. Tính diện tích mảnh đất đó (đơn vị: mét vuông, làm tròn đến hàng phần chục).`,ans:Number(S.toFixed(1)),dec:1,why:`${V('AB')} = ${P3(...c.AB)}, ${V('AC')} = ${P3(...c.AC)}. S = ${fr(1,2)}√(|${V('AB')}|<sup>2</sup>·|${V('AC')}|<sup>2</sup> − (${V('AB')}·${V('AC')})<sup>2</sup>) = ${fr(1,2)}√(${N(len2(c.AB)*len2(c.AC))} − ${N(dot3(c.AB,c.AC)**2)}) ≈ ${dc(S,1)} (m<sup>2</sup>).`,ck:()=>Math.abs(.5*Math.sqrt(len2(c.AB)*len2(c.AC)-dot3(c.AB,c.AC)**2)-S)<1e-9}}
+  throw new Error('area')});
 
 const $=s=>document.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
