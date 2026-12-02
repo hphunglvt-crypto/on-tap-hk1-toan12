@@ -389,9 +389,9 @@ const TKctxs=[
  ['Tuổi thọ của một loại bóng đèn (đơn vị: trăm giờ)',[10,20],[5,10],'trăm giờ'],
  ['Số tiền điện tiêu thụ hằng tháng của các hộ dân trong một tổ dân phố (đơn vị: chục nghìn đồng)',[20,30],[10],'chục nghìn đồng']
 ];
-function tkCtx(){
-  for(let tr=0;tr<400;tr++){
-    const [desc,s0s,ws,unit]=pick(TKctxs),w=pick(ws),s0=pick(s0s),k=5;
+function tkCtx(pool=TKctxs){
+  for(let tr=0;tr<900;tr++){
+    const [desc,s0s,ws,unit]=pick(pool),w=pick(ws),s0=pick(s0s),k=5;
     const fr_=[];for(let i=0;i<k;i++)fr_.push(ri(2,14));
     const n=fr_.reduce((a,b)=>a+b,0);if(n<30||n>60)continue;
     const mx=Math.max(...fr_);if(fr_.filter(x=>x===mx).length!==1)continue;
@@ -402,8 +402,10 @@ function tkCtx(){
     const mm=fr_.indexOf(mx),l=mm?fr_[mm-1]:0,r=mm<k-1?fr_[mm+1]:0,mode=lo[mm]+(mx-l)/((mx-l)+(mx-r))*w;
     const q1=quart(.25),q2=quart(.5),q3=quart(.75);
     if(![mean,q1.val,q2.val,q3.val,mode].every(x=>okR(x,1)))continue;
+    const vr=fr_.reduce((a,x,i)=>a+x*(mid[i]-mean)**2,0)/n,sd=Math.sqrt(vr),iqr=q3.val-q1.val;
+    if(![vr,sd,iqr,mean].every(x=>okR(x,1)&&okR(x,2)))continue;
     const cls=i=>`[${lo[i]}; ${lo[i]+w})`;
-    return{desc,unit,w,s0,k,f:fr_,n,lo,mid,cum,mean,mode,mm,q1,q2,q3,cls,
+    return{desc,unit,w,s0,k,f:fr_,n,lo,mid,cum,mean,mode,mm,q1,q2,q3,cls,R:k*w,var:vr,sd,iqr,
       table:`<div class="tw"><table class="tk"><tr><th>Nhóm</th>${fr_.map((_,i)=>`<td>${cls(i)}</td>`).join('')}</tr><tr><th>Tần số</th>${fr_.map(x=>`<td>${x}</td>`).join('')}</tr></table></div>`};
   }
   throw new Error('tkCtx');
@@ -849,44 +851,344 @@ GRP(KSdsH.NB,['tcd','tcn','mono','ox','oy']);GRP(KSdsH.TH,['mm','mm',null]);
 GRP(NH2.NB,[ 'pow','trig','exp','log',null,null]);GRP(NH2.TH,['pow','trig','exp','log']);GRP(NH2.VD,['pow','trig','exp','pow']);
 GRP(VTds.NB,[null,null,null,null,'uv','uv',null]);GRP(VTds.TH,['uv',null,null,null]);
 GRP(TKds.NB,[null,'mode',null]);GRP(TKds.TH,[null,'med',null,null,'mode','med']);
-const TOP={KS:'Khảo sát hàm số và ứng dụng',VT:'Vectơ trong không gian',TK:'Số đặc trưng đo xu thế trung tâm của mẫu số liệu ghép nhóm',NH:'Nguyên hàm'};
-const TOPSHORT={KS:'Hàm số',VT:'Vectơ',TK:'Số đặc trưng',NH:'Nguyên hàm'};
-const PLAN1=[['KS','NB',3],['KS','TH',1],['VT','NB',3],['TK','NB',2],['NH','NB',2],['NH','TH',1]];
-const PLAN2={KS:['NB','NB','TH','TH'],VT:['NB','NB','TH','TH'],TK:['NB','TH','TH','TH'],NH:['NB','NB','TH','VD']};
-const PLAN3=[['KS','TH'],['KS','VD'],['VT','TH'],['VT','VD'],['TK','TH'],['NH','VD']];
-const DSDEF={
- KS:()=>{const c=Math.random()<.6?cubicCtx():homCtx();return{c,stem:`Cho hàm số y = f(x) = ${c.str}.`,pools:c.kind==='cubic'?KSdsC:KSdsH}},
- VT:()=>{const c=vecCtx();return{c,stem:`Trong không gian Oxyz, cho ba điểm A${P3(...c.A)}, B${P3(...c.B)}, C${P3(...c.C)} và hai vectơ ${V('u')} = ${P3(...c.u)}, ${V('v')} = ${P3(...c.v)}.`,pools:VTds}},
- TK:()=>{const c=tkCtx();return{c,stem:`${c.desc} được cho trong bảng sau:${c.table}`,pools:TKds}},
- NH:()=>({c:{},stem:'Xét tính đúng sai của các mệnh đề sau (C là hằng số):',pools:NH2})
+
+
+/* ================= HK I 2026-2027: Hàm số – Vectơ Oxyz – Số đặc trưng đo độ phân tán ================= */
+const dcw=(x,k,t)=>dc(t?x:x*(1+pick([-1,1])*pick([.1,.15,.2,.3])),k);
+const kdTxt=k=>k===1?'phần chục':'phần trăm';
+const sub0=s=>s;
+function tkStats(f,lo,w){
+  const k=f.length,n=f.reduce((a,b)=>a+b,0),mid=lo.map(x=>x+w/2),cum=[];f.reduce((a,b,i)=>(cum[i]=a+b),0);
+  const quart=p=>{const pos=n*p;let m=0;while(cum[m]<pos)m++;const prev=m?cum[m-1]:0;return{m,val:lo[m]+(pos-prev)/f[m]*w}};
+  const mean=f.reduce((a,x,i)=>a+x*mid[i],0)/n,mx=Math.max(...f),mm=f.indexOf(mx);
+  const q1=quart(.25),q2=quart(.5),q3=quart(.75),vr=f.reduce((a,x,i)=>a+x*(mid[i]-mean)**2,0)/n;
+  return{f,k,n,mid,cum,mean,mm,q1,q2,q3,iqr:q3.val-q1.val,var:vr,sd:Math.sqrt(vr),R:k*w};
+}
+/* kiểm tra độc lập: dùng công thức s² = Σf·x²/n − x̄² và hàm phân phối tích lũy */
+const tkVarInd=(f,mid)=>{const n=f.reduce((a,b)=>a+b,0);const m=f.reduce((a,x,i)=>a+x*mid[i],0)/n;return f.reduce((a,x,i)=>a+x*mid[i]*mid[i],0)/n-m*m};
+const tkIqrInd=(f,lo,w)=>{const n=f.reduce((a,b)=>a+b,0);const F=x=>{let s=0;f.forEach((fi,i)=>{const l=lo[i],h=l+w;if(x>=h)s+=fi;else if(x>l)s+=fi*(x-l)/w});return s/n};
+  const inv=p=>{let a=lo[0],b=lo[0]+f.length*w;for(let i=0;i<80;i++){const m=(a+b)/2;if(F(m)<p)a=m;else b=m}return(a+b)/2};return inv(.75)-inv(.25)};
+const tkTbl=(lo,w,rows)=>`<div class="tw"><table class="tk"><tr><th>Nhóm</th>${lo.map(l=>`<td>[${l}; ${l+w})</td>`).join('')}</tr>${rows.map(([lab,cells])=>`<tr><th>${lab}</th>${cells.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const qTxt=(s,lo,w,cls,key)=>{const p=key==='q1'?1:3,q=s[key],pos=s.n*p/4;return `${p===1?'n/4':'3n/4'} = ${pos} thuộc nhóm ${cls(q.m)}. Q<sub>${p}</sub> = ${lo[q.m]} + (${pos} − ${q.m?s.cum[q.m-1]:0})/${s.f[q.m]}·${w} ≈ ${dc(q.val,2)}.`};
+const whyIQR=(s,lo,w,cls,k)=>`${qTxt(s,lo,w,cls,'q1')} ${qTxt(s,lo,w,cls,'q3')} Khoảng tứ phân vị Δ<sub>Q</sub> = Q<sub>3</sub> − Q<sub>1</sub> ≈ ${dc(s.q3.val,2)} − ${dc(s.q1.val,2)} ≈ ${dc(s.iqr,k)}.`;
+const whyVar=(s,k)=>`Giá trị đại diện: ${s.mid.map(x=>dc(x,1)).join('; ')}. Số trung bình x̄ ≈ ${dc(s.mean,2)}. Phương sai s<sup>2</sup> = (1/n)·Σ f<sub>i</sub>·x<sub>i</sub><sup>2</sup> − x̄<sup>2</sup> = ${dc(s.f.reduce((a,x,i)=>a+x*s.mid[i]**2,0)/s.n,2)} − ${dc(s.mean,2)}<sup>2</sup> ≈ ${dc(s.var,k)}.`;
+const whySd=(s,k)=>`${whyVar(s,2)} Độ lệch chuẩn s = √(s<sup>2</sup>) ≈ ${dc(s.sd,k)}.`;
+const tkFixCtx=c=>{c.var=c.var;return c};
+
+/* --- ngữ cảnh một mẫu: bổ sung các số đặc trưng phân tán (dùng lại tkCtx đã vá) --- */
+const TKctxDeg=[['Nhiệt độ cao nhất mỗi ngày (đơn vị: °C) của một thành phố trong 40 ngày liên tiếp',[18,22,26],[2,4],'°C']];
+
+/* --- ngữ cảnh hai mẫu A, B --- */
+const TK2ctxs=[
+ ['Lượng cà phê (cm<sup>3</sup>) trong mỗi cốc do hai máy pha chế tự động A và B thực hiện trong một ngày','máy A','máy B',[240,246],[4],'cm<sup>3</sup>'],
+ ['Thời gian hoàn thành bài kiểm tra (đơn vị: phút) của học sinh hai lớp 12A và 12B','lớp 12A','lớp 12B',[20,25],[5,10],'phút'],
+ ['Lượng nước tiêu thụ (đơn vị: m<sup>3</sup>/tháng) của các hộ dân thuộc hai khu dân cư A và B','khu dân cư A','khu dân cư B',[10,20],[10],'m<sup>3</sup>'],
+ ['Diện tích nhà ở (đơn vị: m<sup>2</sup>) của các hộ dân ở hai địa bàn A và B','địa bàn A','địa bàn B',[40,50],[10],'m<sup>2</sup>'],
+ ['Chiều cao (đơn vị: cm) của các cây trồng thử nghiệm theo hai phương án chăm sóc A và B','phương án A','phương án B',[60,100],[10],'cm'],
+ ['Mức lương khởi điểm (đơn vị: triệu đồng/tháng) của sinh viên mới ra trường thuộc hai ngành A và B','ngành A','ngành B',[8,10],[2],'triệu đồng']
+];
+function tk2Ctx(){
+  for(let tr=0;tr<900;tr++){
+    const [desc,nA,nB,s0s,ws,unit]=pick(TK2ctxs),w=pick(ws),s0=pick(s0s),k=5;
+    const g=()=>[...Array(k)].map(()=>ri(2,14)),fA=g(),fB=g(),sA=fA.reduce((a,b)=>a+b,0),sB=fB.reduce((a,b)=>a+b,0);
+    if(sA<30||sA>60||sB<30||sB>60)continue;
+    const lo=[...Array(k)].map((_,i)=>s0+i*w),A=tkStats(fA,lo,w),B=tkStats(fB,lo,w);
+    if(Math.abs(A.sd-B.sd)<.12*w)continue;
+    if(![A,B].every(s=>[s.iqr,s.var,s.sd,s.mean].every(x=>okR(x,1)&&okR(x,2))))continue;
+    if(!(okR(A.sd-B.sd,1)&&okR(A.sd-B.sd,2)))continue;
+    if(Math.abs(A.iqr-B.iqr)<.3)continue;
+    const cls=i=>`[${lo[i]}; ${lo[i]+w})`;
+    return{desc,nA,nB,unit,w,s0,k,lo,A,B,cls,
+      table:tkTbl(lo,w,[[`Tần số (${nA})`,fA],[`Tần số (${nB})`,fB]])};
+  }
+  throw new Error('tk2Ctx');
+}
+const sideOf=(c,t)=>t?{s:c.A,nm:c.nA,o:c.B,on:c.nB}:{s:c.B,nm:c.nB,o:c.A,on:c.nA};
+
+/* --- DS: một mẫu (tkCtx) --- */
+const kdp=()=>pick([1,2]);
+TKds.NB=[TKds.NB[0],TKds.NB[2]];
+TKds.TH=[TKds.TH[0],TKds.TH[2],TKds.TH[3]];
+TKds.TH[1].grp='q';TKds.TH[2].grp='q';
+TKds.NB.push(
+ (c,t)=>({t:`Khoảng biến thiên của mẫu số liệu ghép nhóm trên là R = ${N(t?c.R:c.R+pick([-1,1])*pick([1,2])*c.w)}.`,why:`R = (đầu mút phải của nhóm cuối) − (đầu mút trái của nhóm đầu) = ${N(c.lo[c.k-1]+c.w)} − ${N(c.lo[0])} = ${N(c.R)}.`}),
+ (c,t)=>({t:`Độ lệch chuẩn của mẫu số liệu ghép nhóm ${t?'là căn bậc hai số học của phương sai':'bằng bình phương của phương sai'} của mẫu số liệu đó.`,why:`Độ lệch chuẩn s = √(s<sup>2</sup>) (căn bậc hai số học của phương sai).`,grp:'form'}),
+ (c,t)=>({t:`Khoảng tứ phân vị của mẫu số liệu ghép nhóm được tính theo công thức Δ<sub>Q</sub> = ${t?'Q<sub>3</sub> − Q<sub>1</sub>':'Q<sub>3</sub> + Q<sub>1</sub>'}.`,why:`Khoảng tứ phân vị Δ<sub>Q</sub> = Q<sub>3</sub> − Q<sub>1</sub>.`,grp:'form2'})
+);
+TKds.TH.push(
+ (c,t)=>{const k=kdp();return{t:`Khoảng tứ phân vị của mẫu số liệu ghép nhóm xấp xỉ ${dcw(c.iqr,k,t)} (làm tròn đến hàng ${kdTxt(k)}).`,why:whyIQR(c,c.lo,c.w,c.cls,k),ck:()=>Math.abs(tkIqrInd(c.f,c.lo,c.w)-c.iqr)<1e-6}},
+ (c,t)=>{const k=kdp();return{t:`Phương sai của mẫu số liệu ghép nhóm xấp xỉ ${dcw(c.var,k,t)} (làm tròn đến hàng ${kdTxt(k)}).`,why:whyVar(c,k),ck:()=>Math.abs(tkVarInd(c.f,c.mid)-c.var)<1e-6}},
+ (c,t)=>{const k=kdp();return{t:`Độ lệch chuẩn của mẫu số liệu ghép nhóm xấp xỉ ${dcw(c.sd,k,t)} (làm tròn đến hàng ${kdTxt(k)}).`,why:whySd(c,k),ck:()=>Math.abs(Math.sqrt(tkVarInd(c.f,c.mid))-c.sd)<1e-6}}
+);
+TKds.TH[3].grp='q';TKds.TH[4].grp='vs';TKds.TH[5].grp='vs';
+TKds.VD=[
+ (c,t)=>{const c0=pick([2,3]),k=kdp();if(!okR(c.sd*c0,k))throw new Error('okR');return{t:`Nếu nhân mọi giá trị của mẫu số liệu với ${c0} (đổi đơn vị đo) thì độ lệch chuẩn của mẫu số liệu mới xấp xỉ ${dcw(c.sd*c0,k,t)} (làm tròn đến hàng ${kdTxt(k)}).`,why:`Khi nhân mọi giá trị với ${c0} thì độ lệch chuẩn cũng nhân với ${c0}: ${c0} · ${dc(c.sd,3)} ≈ ${dc(c.sd*c0,k)}.`,ck:()=>Math.abs(Math.sqrt(tkVarInd(c.f,c.mid.map(x=>x*c0)))-c.sd*c0)<1e-6,grp:'scale'}},
+ (c,t)=>{const a=pick([2,3,5]);return{t:`Nếu cộng thêm ${a} vào mọi giá trị của mẫu số liệu thì ${t?'phương sai của mẫu số liệu mới không thay đổi':`phương sai của mẫu số liệu mới tăng thêm ${a*a}`}.`,why:`Cộng cùng một số vào mọi giá trị thì mọi giá trị và số trung bình cùng dịch chuyển như nhau, độ chênh lệch so với số trung bình không đổi nên phương sai không đổi.`,grp:'shift'}},
+ (c,t)=>{const c0=pick([2,3,4]);return{t:`Nếu nhân mọi giá trị của mẫu số liệu với ${c0} thì phương sai của mẫu mới ${t?`gấp ${c0*c0} lần`:`gấp ${c0} lần`} phương sai của mẫu ban đầu.`,why:`Nhân mọi giá trị với ${c0} thì phương sai nhân với ${c0}<sup>2</sup> = ${c0*c0}.`,grp:'scale'}}
+];
+
+/* --- DS: hai mẫu A, B --- */
+const TK2ds={
+ NB:[
+  (c,t)=>{const x=sideOf(c,Math.random()<.5);return{t:`Cỡ mẫu của mẫu số liệu của ${x.nm} là n = ${t?x.s.n:x.s.n+pick([-4,-3,-2,2,3,4])}.`,why:`n = ${x.s.f.join(' + ')} = ${x.s.n}.`}},
+  (c,t)=>{const x=sideOf(c,true);return{t:t?`Khoảng biến thiên của hai mẫu số liệu (${c.nA} và ${c.nB}) bằng nhau.`:`Khoảng biến thiên của mẫu số liệu của ${c.nA} lớn hơn của ${c.nB}.`,why:`Hai mẫu cùng có nhóm đầu bắt đầu từ ${c.lo[0]} và nhóm cuối kết thúc ở ${c.lo[c.k-1]+c.w} nên cùng khoảng biến thiên R = ${N(c.k*c.w)}.`}},
+  (c,t)=>{const i=ri(0,c.k-1),x=t?c.A.mid[i]:c.lo[i]+(Math.random()<.5?0:c.w);return{t:`Giá trị đại diện của nhóm ${c.cls(i)} là ${dc(x,1)}.`,why:`Giá trị đại diện = (${c.lo[i]} + ${c.lo[i]+c.w})/2 = ${dc(c.A.mid[i],1)}.`}}
+ ],
+ TH:[
+  (c,t)=>{const x=sideOf(c,Math.random()<.5),k=kdp();return{t:`Khoảng tứ phân vị của mẫu số liệu của ${x.nm} xấp xỉ ${dcw(x.s.iqr,k,t)} (làm tròn đến hàng ${kdTxt(k)}).`,why:whyIQR(x.s,c.lo,c.w,c.cls,k),ck:()=>Math.abs(tkIqrInd(x.s.f,c.lo,c.w)-x.s.iqr)<1e-6,grp:'q'}},
+  (c,t)=>{const x=sideOf(c,Math.random()<.5),k=kdp();return{t:`Phương sai của mẫu số liệu của ${x.nm} xấp xỉ ${dcw(x.s.var,k,t)} (làm tròn đến hàng ${kdTxt(k)}).`,why:whyVar(x.s,k),ck:()=>Math.abs(tkVarInd(x.s.f,x.s.mid)-x.s.var)<1e-6,grp:'vs'}},
+  (c,t)=>{const x=sideOf(c,Math.random()<.5),k=kdp();return{t:`Độ lệch chuẩn của mẫu số liệu của ${x.nm} xấp xỉ ${dcw(x.s.sd,k,t)} (làm tròn đến hàng ${kdTxt(k)}).`,why:whySd(x.s,k),ck:()=>Math.abs(Math.sqrt(tkVarInd(x.s.f,x.s.mid))-x.s.sd)<1e-6,grp:'vs'}},
+  (c,t)=>{const x=sideOf(c,Math.random()<.5),k=kdp();return{t:`Số trung bình cộng của mẫu số liệu của ${x.nm} xấp xỉ ${dcw(x.s.mean,k,t)} (làm tròn đến hàng ${kdTxt(k)}).`,why:`x̄ = (${x.s.f.map((f,i)=>`${f}·${dc(x.s.mid[i],1)}`).join(' + ')})/${x.s.n} ≈ ${dc(x.s.mean,k)}.`,ck:()=>Math.abs(x.s.f.reduce((a,f,i)=>a+f*(c.lo[i]+c.w/2),0)/x.s.n-x.s.mean)<1e-9}},
+  (c,t)=>{const big=c.A.iqr>c.B.iqr?{nm:c.nA,o:c.nB}:{nm:c.nB,o:c.nA},x=t?big:{nm:big.o,o:big.nm};return{t:`Khoảng tứ phân vị của mẫu số liệu của ${x.nm} lớn hơn khoảng tứ phân vị của mẫu số liệu của ${x.o}.`,why:`Δ<sub>Q</sub>(${c.nA}) ≈ ${dc(c.A.iqr,2)}; Δ<sub>Q</sub>(${c.nB}) ≈ ${dc(c.B.iqr,2)}. Khoảng tứ phân vị của ${big.nm} lớn hơn.`,grp:'q'}}
+ ],
+ VD:[
+  (c,t)=>{const small=c.A.sd<c.B.sd?{nm:c.nA,o:c.nB}:{nm:c.nB,o:c.nA},x=t?small:{nm:small.o,o:small.nm};return{t:`Dựa vào độ lệch chuẩn, mức độ đồng đều của ${x.nm} cao hơn ${x.o}.`,why:`s(${c.nA}) ≈ ${dc(c.A.sd,2)}, s(${c.nB}) ≈ ${dc(c.B.sd,2)}. Độ lệch chuẩn nhỏ hơn thì số liệu ít phân tán, đồng đều hơn, nên ${small.nm} đồng đều hơn ${small.o}.`,grp:'cmp'}},
+  (c,t)=>{const k=kdp(),d=c.A.sd-c.B.sd;if(!(okR(d,k)))throw new Error('okR');return{t:`Gọi s<sub>A</sub>, s<sub>B</sub> lần lượt là độ lệch chuẩn của mẫu số liệu của ${c.nA} và ${c.nB}. Khi đó s<sub>A</sub> − s<sub>B</sub> ≈ ${dc(t?d:d+pick([-1,1])*pick([.2,.4,.6])*(k===1?1:1),k)} (làm tròn đến hàng ${kdTxt(k)}).`,why:`s<sub>A</sub> ≈ ${dc(c.A.sd,3)}, s<sub>B</sub> ≈ ${dc(c.B.sd,3)} nên s<sub>A</sub> − s<sub>B</sub> ≈ ${dc(d,k)}.`,ck:()=>Math.abs(Math.sqrt(tkVarInd(c.A.f,c.A.mid))-Math.sqrt(tkVarInd(c.B.f,c.B.mid))-d)<1e-6,grp:'cmp'}}
+ ]
 };
+
+TK2ds.TH[0].grp='q';TK2ds.TH[1].grp='vs';TK2ds.TH[2].grp='vs';TK2ds.TH[4].grp='q';TK2ds.VD[0].grp='cmp';TK2ds.VD[1].grp='cmp';
+TKds.NB[3].grp='vs';TKds.NB[4].grp='q';TKds.VD[0].grp='scale';TKds.VD[2].grp='scale';
+/* --- Phần I: số đặc trưng --- */
+MC.TK.NB.length=0;MC.TK.TH.length=0;
+const tkHead=c=>`${c.desc} được cho trong bảng sau:${c.table}`;
+MC.TK.NB.push(()=>{const c=tkCtx();return{t:`${tkHead(c)}Cỡ mẫu của mẫu số liệu ghép nhóm trên là:`,correct:''+c.n,wrongs:[''+(c.n+2),''+(c.n-2),''+(c.n+5),''+c.k],pad:()=>''+ri(20,70),why:`n = ${c.f.join(' + ')} = ${c.n}.`}});
+MC.TK.NB.push(()=>{const c=tkCtx(),i=ri(0,c.k-1);return{t:`${tkHead(c)}Giá trị đại diện của nhóm ${c.cls(i)} là:`,correct:dc(c.mid[i],1),wrongs:[dc(c.lo[i],1),dc(c.lo[i]+c.w,1),dc(c.w,1),dc(c.mid[i]+c.w,1)],pad:()=>dc(ri(1,90)+.5,1),why:`Giá trị đại diện = (${c.lo[i]} + ${c.lo[i]+c.w})/2 = ${dc(c.mid[i],1)}.`}});
+MC.TK.NB.push(()=>{const c=tkCtx();return{t:`${tkHead(c)}Khoảng biến thiên của mẫu số liệu ghép nhóm trên là:`,correct:N(c.R),wrongs:[N(c.R-c.w),N(c.R+c.w),N(c.w),N(c.lo[c.k-1])],pad:()=>N(ri(10,90)),why:`R = (đầu mút phải của nhóm cuối) − (đầu mút trái của nhóm đầu) = ${N(c.lo[c.k-1]+c.w)} − ${N(c.lo[0])} = ${N(c.R)}.`}});
+MC.TK.NB.push(()=>{const a=ri(2,9);return{t:`Mẫu số liệu ghép nhóm có phương sai bằng ${a*a}. Độ lệch chuẩn của mẫu số liệu đó bằng:`,correct:''+a,wrongs:[''+(a*a*a*a),''+(a*a/2),''+(a*a*2),''+(a+1)],pad:()=>''+ri(2,60),why:`Độ lệch chuẩn là căn bậc hai số học của phương sai: √${a*a} = ${a}.`}});
+MC.TK.NB.push(()=>{const a=ri(2,9);return{t:`Mẫu số liệu ghép nhóm có độ lệch chuẩn bằng ${a}. Phương sai của mẫu số liệu đó bằng:`,correct:''+a*a,wrongs:[''+(2*a),''+(a+a*a),''+(a*a*a),''+(a/2)].map(x=>x.replace('.',',')),pad:()=>''+ri(2,90),why:`Phương sai bằng bình phương của độ lệch chuẩn: ${a}<sup>2</sup> = ${a*a}.`}});
+MC.TK.NB.push(()=>{const lo=pick([0,5,10,20,40]),w=pick([2,4,5,10]),k=pick([4,5,6]);return{t:`Một mẫu số liệu ghép nhóm có nhóm đầu tiên là [${lo}; ${lo+w}) và nhóm cuối cùng là [${lo+(k-1)*w}; ${lo+k*w}). Khoảng biến thiên của mẫu số liệu đó là:`,correct:N(k*w),wrongs:[N(k*w-w),N(k*w+w),N(lo+k*w),N((k-1)*w)],pad:()=>N(ri(3,90)),why:`R = ${N(lo+k*w)} − ${N(lo)} = ${N(k*w)}.`}});
+MC.TK.NB.push(()=>({t:`Khoảng tứ phân vị Δ<sub>Q</sub> của mẫu số liệu ghép nhóm được xác định bởi công thức nào dưới đây?`,correct:'Δ<sub>Q</sub> = Q<sub>3</sub> − Q<sub>1</sub>',wrongs:['Δ<sub>Q</sub> = Q<sub>3</sub> + Q<sub>1</sub>','Δ<sub>Q</sub> = Q<sub>2</sub> − Q<sub>1</sub>','Δ<sub>Q</sub> = Q<sub>3</sub> − Q<sub>2</sub>','Δ<sub>Q</sub> = Q<sub>3</sub> · Q<sub>1</sub>'],pad:()=>'Δ<sub>Q</sub> = Q<sub>2</sub>',why:`Khoảng tứ phân vị là hiệu giữa tứ phân vị thứ ba và tứ phân vị thứ nhất: Δ<sub>Q</sub> = Q<sub>3</sub> − Q<sub>1</sub>.`}));
+MC.TK.NB.push(()=>{const c=tkCtx(),ws=[...Array(c.k).keys()].filter(i=>i!==c.q1.m).map(c.cls);return{t:`${tkHead(c)}Nhóm chứa tứ phân vị thứ nhất Q<sub>1</sub> của mẫu số liệu là:`,correct:c.cls(c.q1.m),wrongs:ws,pad:()=>`[${ri(0,9)}; ${ri(10,19)})`,why:`n = ${c.n}, n/4 = ${c.n/4}. Tần số tích lũy: ${c.cum.join('; ')}. Nhóm đầu tiên có tần số tích lũy ≥ ${c.n/4} là ${c.cls(c.q1.m)}.`}});
+const mcNum=(v,k,extra)=>({correct:dc(v,k),wrongs:[dc(v*1.15,k),dc(v*.85,k),dc(v*1.3,k),dc(v*.7,k),...extra.map(x=>dc(x,k))],pad:()=>dc(v*(1+ri(-6,6)/10),k)});
+MC.TK.TH.push(()=>{const c=tkCtx(),k=kdp();return{t:`${tkHead(c)}Khoảng tứ phân vị của mẫu số liệu ghép nhóm trên là (làm tròn kết quả đến hàng ${kdTxt(k)}):`,...mcNum(c.iqr,k,[c.q3.val+c.q1.val]),why:whyIQR(c,c.lo,c.w,c.cls,k)}});
+MC.TK.TH.push(()=>{const c=tkCtx(),k=kdp();return{t:`${tkHead(c)}Phương sai của mẫu số liệu ghép nhóm trên là (làm tròn kết quả đến hàng ${kdTxt(k)}):`,...mcNum(c.var,k,[c.sd,c.var*c.n/(c.n-1)]),why:whyVar(c,k)}});
+MC.TK.TH.push(()=>{const c=tkCtx(),k=kdp();return{t:`${tkHead(c)}Độ lệch chuẩn của mẫu số liệu ghép nhóm trên là (làm tròn kết quả đến hàng ${kdTxt(k)}):`,...mcNum(c.sd,k,[c.var,Math.sqrt(c.var*c.n/(c.n-1))]),why:whySd(c,k)}});
+
+/* --- Phần I: vectơ trong không gian (2.1) --- */
+MC.VT.NB.push(()=>({t:`Cho hình hộp ABCD.A′B′C′D′. Khẳng định nào sau đây đúng?`,correct:`${V('AB')} + ${V('AD')} + ${V('AA′')} = ${V('AC′')}`,wrongs:[`${V('AB')} + ${V('AD')} + ${V('AA′')} = ${V('AC')}`,`${V('AB')} + ${V('AD')} = ${V('AC′')}`,`${V('AB')} + ${V('AA′')} + ${V('AD')} = ${V('A′C')}`,`${V('AB')} − ${V('AD')} = ${V('AC′')}`],pad:()=>`${V('AB')} + ${V('AD')} = ${V('BD′')}`,why:`Theo quy tắc hình hộp: ${V('AB')} + ${V('AD')} + ${V('AA′')} = ${V('AC′')} (AC′ là đường chéo của hình hộp xuất phát từ A).`}));
+MC.VT.NB.push(()=>({t:`Cho tứ diện ABCD và M là trung điểm của cạnh BC. Khẳng định nào sau đây đúng?`,correct:`${V('AM')} = ${fr(1,2)}(${V('AB')} + ${V('AC')})`,wrongs:[`${V('AM')} = ${V('AB')} + ${V('AC')}`,`${V('AM')} = ${fr(1,2)}(${V('AB')} − ${V('AC')})`,`${V('AM')} = ${fr(1,2)}(${V('AB')} + ${V('AD')})`,`${V('AM')} = ${fr(1,2)}(${V('AC')} + ${V('AD')})`],pad:()=>`${V('AM')} = ${V('AB')} − ${V('AC')}`,why:`M là trung điểm của BC nên với mọi điểm A: ${V('AM')} = ${fr(1,2)}(${V('AB')} + ${V('AC')}).`}));
+MC.VT.NB.push(()=>({t:`Cho hình chóp S.ABCD có đáy ABCD là hình bình hành. Khẳng định nào sau đây đúng?`,correct:`${V('SA')} + ${V('SC')} = ${V('SB')} + ${V('SD')}`,wrongs:[`${V('SA')} + ${V('SB')} = ${V('SC')} + ${V('SD')}`,`${V('SA')} − ${V('SC')} = ${V('SB')} − ${V('SD')}`,`${V('SA')} + ${V('SC')} = ${V('SA')} + ${V('SD')}`,`${V('SA')} + ${V('SD')} = ${V('SB')} − ${V('SC')}`],pad:()=>`${V('SB')} + ${V('SD')} = ${V('SA')}`,why:`Gọi O là tâm hình bình hành ABCD thì O là trung điểm của AC và BD nên ${V('SA')} + ${V('SC')} = 2${V('SO')} = ${V('SB')} + ${V('SD')}.`}));
+MC.VT.NB.push(()=>({t:`Với ba điểm A, B, C bất kì trong không gian, đẳng thức nào sau đây đúng?`,correct:`${V('AB')} + ${V('BC')} = ${V('AC')}`,wrongs:[`${V('AB')} + ${V('BC')} = ${V('CA')}`,`${V('AB')} − ${V('BC')} = ${V('AC')}`,`${V('AB')} + ${V('AC')} = ${V('BC')}`,`${V('AB')} + ${V('CB')} = ${V('AC')}`],pad:()=>`${V('BC')} + ${V('AB')} = ${V('CA')}`,why:`Quy tắc ba điểm (hệ thức Chasles): ${V('AB')} + ${V('BC')} = ${V('AC')}.`}));
+
+/* --- DS thuần túy: bổ sung ý vận dụng --- */
+const nDiv=n=>{n=Math.abs(n);let r=0;for(let i=1;i<=n;i++)if(n%i===0)r++;return r};
+KSdsC.VD=[
+ (c,t)=>{const n=c.fmax-c.fmin-1;return{t:`Có đúng ${N(t?n:n+pick([-1,1,2]))} giá trị nguyên của tham số m để phương trình f(x) = m có ba nghiệm phân biệt.`,why:`Phương trình có ba nghiệm phân biệt ⇔ ${N(c.fmin)} < m < ${N(c.fmax)}. Số giá trị nguyên của m là ${N(c.fmax)} − ${PR(c.fmin)} − 1 = ${N(n)}.`,grp:'cnt'}},
+ (c,t)=>{const n=c.fmax-c.fmin-1,S=n*(c.fmin+c.fmax)/2;return{t:`Tổng các giá trị nguyên của tham số m để phương trình f(x) = m có ba nghiệm phân biệt bằng ${N(t?S:S+pick([-3,-2,2,3,5]))}.`,why:`Điều kiện: ${N(c.fmin)} < m < ${N(c.fmax)}. Các giá trị nguyên của m lập thành cấp số cộng nên tổng bằng ${N(S)}.`,grp:'cnt'}}
+];
+KSdsH.TH[2].grp='kk';
+KSdsH.VD=[
+ (c,t)=>{const n=2*nDiv(c.D);return{t:`Đồ thị hàm số có đúng ${N(t?n:n+pick([-2,2,4]))} điểm có tọa độ là các số nguyên.`,why:`y = ${N(c.a)} ${c.D>0?'−':'+'} ${fr(N(Math.abs(c.D)),polyS([1,c.d]))}. y nguyên ⇔ x ${c.d<0?'−':'+'} ${Math.abs(c.d)} là ước nguyên của ${N(Math.abs(c.D))}. ${N(Math.abs(c.D))} có ${nDiv(c.D)} ước nguyên dương nên có ${N(n)} ước nguyên, tức ${N(n)} điểm.`}},
+ (c,t)=>{const n=20;return{t:`Có đúng ${N(t?n:n+pick([-1,1]))} giá trị nguyên của tham số m thuộc đoạn [−10; 10] để phương trình f(x) = m có nghiệm.`,why:`Hàm số nhận mọi giá trị khác ${N(c.a)} (giá trị của tiệm cận ngang). Trong đoạn [−10; 10] có 21 số nguyên, bỏ m = ${N(c.a)} còn 20 số.`,grp:'kk'}}
+];
+KSdsH.VD[1].grp='kk';KSdsC.VD[0].grp='cnt';KSdsC.VD[1].grp='cnt';
+VTds.VD=[
+ (c,t)=>{const K=len2(cross3(c.AB,c.AC));if(K<=0)throw new Error('area');const K2=t?K:K+pick([-3,-2,2,3,5]);if(K2<=0)throw new Error('area');return{t:`Diện tích tam giác ABC bằng ${fr(sq(K2),2)}.`,why:`${V('AB')} = ${P3(...c.AB)}, ${V('AC')} = ${P3(...c.AC)}; |${V('AB')}|<sup>2</sup>·|${V('AC')}|<sup>2</sup> − (${V('AB')}·${V('AC')})<sup>2</sup> = ${N(len2(c.AB)*len2(c.AC))} − ${N(dot3(c.AB,c.AC)**2)} = ${N(K)}. Do đó S = ${fr('1',2)}√${N(K)} = ${fr(sq(K),2)}.`,ck:()=>{const cr=cross3(c.AB,c.AC);return Math.abs(len2(cr)-(len2(c.AB)*len2(c.AC)-dot3(c.AB,c.AC)**2))<1e-9}}},
+ (c,t)=>{const l2=len2(c.v),num=-c.duv,tv=R(num,l2),fv=R(num+pick([-2,-1,1,2,3]),l2),x=t?tv:fv;return{t:`Số thực t để vectơ ${V('u')} + t${V('v')} vuông góc với vectơ ${V('v')} là t = ${frS(x[0],x[1])}.`,why:`(${V('u')} + t${V('v')}) · ${V('v')} = 0 ⇔ ${V('u')}·${V('v')} + t|${V('v')}|<sup>2</sup> = 0 ⇔ ${N(c.duv)} + ${N(l2)}t = 0 ⇔ t = ${frS(tv[0],tv[1])}.`}}
+];
+
+/* ===== Hàm số: DS thực tế ===== */
+const KSRC=[
+ {sym:'N',nT:'ngày',wl:'số người nhiễm bệnh',unit:'người',lead:'Một dịch bệnh bùng phát tại một địa phương. Số người nhiễm bệnh tại thời điểm t ngày kể từ khi phát hiện dịch'},
+ {sym:'T',nT:'giờ',wl:'nhiệt độ trong nhà kính',unit:'°C',lead:'Nhiệt độ trong một nhà kính (đơn vị: °C) tại thời điểm t giờ kể từ lúc bắt đầu theo dõi'},
+ {sym:'L',nT:'tháng',wl:'lợi nhuận của cửa hàng',unit:'triệu đồng',lead:'Lợi nhuận của một cửa hàng (đơn vị: triệu đồng) sau t tháng kể từ khi mở cửa'},
+ {sym:'V',nT:'giờ',wl:'lượng nước trong hồ chứa',unit:'nghìn m³',lead:'Lượng nước trong một hồ chứa (đơn vị: nghìn m³) tại thời điểm t giờ kể từ khi mở cống'}
+];
+const midTxt=S=>S%2===0?N(S/2):String(S/2).replace('.',',');
+function ksCubicReal(){
+  const cx=pick(KSRC),x1=ri(1,3),x2=x1+ri(1,3),s=sg(),T=x2+ri(1,2);
+  let c=cubicMk(x1,x2,s,0);const mn=extOn(c,0,T).mn;c=cubicMk(x1,x2,s,-mn+ri(4,10));
+  const S=x1+x2,der=polyS([3*c.co[0],2*c.co[1],c.co[2]],'t'),fs=polyS(c.co,'t');
+  const dv=t=>3*c.co[0]*t*t+2*c.co[1]*t+c.co[2];
+  return{kind:'creal',c,cx,T,S,der,fs,dv,e:extOn(c,0,T),
+    stem:`${cx.lead} được mô hình hóa bởi hàm số ${cx.sym}(t) = ${fs}, với 0 ≤ t ≤ ${T}.`};
+}
+const dirW=(s,up)=>(up?s===1:s!==1)?'tăng':'giảm';
+const KSreC={
+ NB:[
+  (r,t)=>{const c=r.c,d=t?r.der:polyS([3*c.co[0],2*c.co[1]+pick([-6,6]),c.co[2]],'t');return{t:`Đạo hàm của hàm số ${r.cx.sym}(t) là ${r.cx.sym}′(t) = ${d}.`,why:`${r.cx.sym}′(t) = ${r.der}.`}},
+  (r,t)=>{const v=r.c.d0;return{t:`Tại thời điểm ban đầu (t = 0), ${r.cx.wl} là ${N(t?v:v+pick([-3,-2,2,3]))} ${r.cx.unit}.`,why:`${r.cx.sym}(0) = ${N(v)}.`}},
+  (r,t)=>({t:`Hàm số ${r.cx.sym}(t) đạt cực đại tại t = ${N(t?r.c.xmax:r.c.xmin)}.`,why:`${r.cx.sym}′(t) = 0 ⇔ t = ${N(r.c.x1)} hoặc t = ${N(r.c.x2)}. ${r.c.s===1?`Hàm số đạt cực đại tại t = ${N(r.c.x1)} và cực tiểu tại t = ${N(r.c.x2)}.`:`Hàm số đạt cực tiểu tại t = ${N(r.c.x1)} và cực đại tại t = ${N(r.c.x2)}.`}`}),
+  (r,t)=>({t:`Trong khoảng thời gian từ 0 đến ${r.c.x1} ${r.cx.nT}, ${r.cx.wl} ${t?dirW(r.c.s,true):dirW(r.c.s,false)}.`,why:`Trên khoảng (0; ${N(r.c.x1)}) ta có ${r.cx.sym}′(t) ${r.c.s===1?'> 0':'< 0'} nên hàm số ${r.c.s===1?'đồng biến':'nghịch biến'}, tức ${r.cx.wl} ${dirW(r.c.s,true)}.`})
+ ],
+ TH:[
+  (r,t)=>{const e=r.e,w=e.v.filter(x=>x!==e.mx),val=t?e.mx:(w.length?pick(w):e.mx+2);return{t:`Trong ${r.T} ${r.cx.nT} đầu tiên (0 ≤ t ≤ ${r.T}), giá trị lớn nhất của ${r.cx.wl} là ${N(val)} ${r.cx.unit}.`,why:`So sánh ${r.cx.sym}(0), ${r.cx.sym}(${r.T}), ${r.cx.sym}(${N(r.c.x1)}), ${r.cx.sym}(${N(r.c.x2)}): ${e.v.map(N).join('; ')}. Giá trị lớn nhất là ${N(e.mx)}.`,ck:()=>Math.abs(gridExt(r.c.f,0,r.T).mx-val)<1e-3===t}},
+  (r,t)=>{const e=r.e,w=e.v.filter(x=>x!==e.mn),val=t?e.mn:(w.length?pick(w):e.mn-2);return{t:`Trong ${r.T} ${r.cx.nT} đầu tiên (0 ≤ t ≤ ${r.T}), giá trị nhỏ nhất của ${r.cx.wl} là ${N(val)} ${r.cx.unit}.`,why:`So sánh ${r.cx.sym}(0), ${r.cx.sym}(${r.T}), ${r.cx.sym}(${N(r.c.x1)}), ${r.cx.sym}(${N(r.c.x2)}): ${e.v.map(N).join('; ')}. Giá trị nhỏ nhất là ${N(e.mn)}.`,ck:()=>Math.abs(gridExt(r.c.f,0,r.T).mn-val)<1e-3===t}},
+  (r,t)=>({t:`Trong khoảng thời gian từ ${r.c.x1} đến ${r.c.x2} ${r.cx.nT}, ${r.cx.wl} ${t?dirW(r.c.s,false):dirW(r.c.s,true)}.`,why:`Trên khoảng (${N(r.c.x1)}; ${N(r.c.x2)}) ta có ${r.cx.sym}′(t) ${r.c.s===1?'< 0':'> 0'} nên hàm số ${r.c.s===1?'nghịch biến':'đồng biến'}, tức ${r.cx.wl} ${dirW(r.c.s,false)}.`}),
+  (r,t)=>{const t0=ri(1,r.T),v=r.dv(t0);return{t:`Tại thời điểm t = ${t0}, tốc độ thay đổi tức thời của ${r.cx.wl} là ${N(t?v:v+pick([-6,-3,3,6]))} ${r.cx.unit}/${r.cx.nT}.`,why:`Tốc độ thay đổi tức thời là ${r.cx.sym}′(${t0}) = ${N(v)} ${r.cx.unit}/${r.cx.nT}.`,ck:()=>Math.abs((r.c.f(t0+1e-5)-r.c.f(t0-1e-5))/2e-5-v)<1e-3}}
+ ],
+ VD:[
+  (r,t)=>{const mid=midTxt(r.S),m=r.S/2,other=[r.c.x1,r.c.x2].map(N)[ri(0,1)];const mx=r.c.s===-1;return{t:`Tốc độ thay đổi ${r.cx.sym}′(t) của ${r.cx.wl} đạt giá trị ${mx?'lớn':'nhỏ'} nhất tại thời điểm t = ${t?mid:other}.`,why:`${r.cx.sym}′(t) = ${r.der} là tam thức bậc hai có hệ số của t<sup>2</sup> ${mx?'âm':'dương'}, nên đạt giá trị ${mx?'lớn':'nhỏ'} nhất tại đỉnh t = ${fr(`${N(r.c.x1)} + ${N(r.c.x2)}`,2)} = ${mid}.`,ck:()=>{let bt=0,bv=mx?-1e18:1e18;for(let i=0;i<=4000;i++){const x=i*r.T/4000,v=r.dv(x);if(mx?v>bv:v<bv){bv=v;bt=x}}return Math.abs(bt-m)<.01}}},
+  (r,t)=>{const K=r.e.mx-r.e.mn+1;return{t:`Có đúng ${N(t?K:K+pick([-2,-1,1,2]))} giá trị nguyên của tham số m để phương trình ${r.cx.sym}(t) = m có nghiệm t ∈ [0; ${r.T}].`,why:`Trên đoạn [0; ${r.T}], giá trị nhỏ nhất của ${r.cx.sym} là ${N(r.e.mn)} và giá trị lớn nhất là ${N(r.e.mx)}. Phương trình có nghiệm ⇔ ${N(r.e.mn)} ≤ m ≤ ${N(r.e.mx)}, có ${N(K)} giá trị nguyên của m.`,ck:()=>{const g=gridExt(r.c.f,0,r.T);return Math.round(g.mx)-Math.round(g.mn)+1===K}}}
+ ]
+};
+const HOMP=[[1,4],[1,9],[2,8],[3,12],[4,9],[1,16],[4,16],[2,18],[3,27],[8,18],[9,16]];
+function ksHomReal(){
+  const [r1,r2]=pick(HOMP),b=r1*r2,m=Math.round(Math.sqrt(b)),p=ri(0,6),K=r1+r2+p;
+  const f=x=>x+p+b/x;
+  const divs=[];for(let i=1;i<=b;i++)if(b%i===0)divs.push(i);
+  return{kind:'hreal',r1,r2,b,m,p,K,f,divs,
+    stem:`Một xưởng sản xuất có chi phí để sản xuất x sản phẩm (x > 0) là C(x) = ${polyS([1,p,b])} (nghìn đồng). Gọi f(x) = ${fr('C(x)','x')} là chi phí trung bình (nghìn đồng/sản phẩm) để sản xuất một sản phẩm.`};
+}
+const fS=(p,b,sg2=1)=>`x${p?` + ${p}`:''} ${sg2>0?'+':'−'} ${fr(b,'x')}`;
+const KSreH={
+ NB:[
+  (r,t)=>({t:`Chi phí trung bình là f(x) = ${t?fS(r.p,r.b):fS(r.p,r.b+pick([-1,1,2]))}.`,why:`f(x) = C(x)/x = ${fS(r.p,r.b)}.`}),
+  (r,t)=>({t:`Đạo hàm của hàm số f(x) là f′(x) = ${t?`1 − ${fr(r.b,'x<sup>2</sup>')}`:pick([`1 + ${fr(r.b,'x<sup>2</sup>')}`,`1 − ${fr(r.b,'x')}`])}.`,why:`f(x) = ${fS(r.p,r.b)} nên f′(x) = 1 − ${fr(r.b,'x<sup>2</sup>')}.`}),
+  (r,t)=>({t:`Đồ thị hàm số f(x) có tiệm cận đứng là đường thẳng x = ${t?0:r.m}.`,why:`lim<sub>x→0<sup>+</sup></sub> f(x) = +∞ nên đồ thị có tiệm cận đứng là đường thẳng x = 0.`}),
+  (r,t)=>{const x0=pick(r.divs),v=r.f(x0);return{t:`Khi sản xuất ${x0} sản phẩm thì chi phí trung bình của mỗi sản phẩm là ${N(t?v:v+pick([-2,-1,1,2]))} nghìn đồng.`,why:`f(${x0}) = ${x0}${r.p?` + ${r.p}`:''} + ${r.b}/${x0} = ${N(v)}.`}}
+ ],
+ TH:[
+  (r,t)=>({t:`Hàm số f(x) ${t?'nghịch biến':'đồng biến'} trên khoảng (0; ${r.m}).`,why:`f′(x) = ${fr(`x<sup>2</sup> − ${r.b}`,'x<sup>2</sup>')} < 0 khi 0 < x < ${r.m} nên hàm số nghịch biến trên khoảng (0; ${r.m}).`}),
+  (r,t)=>{const v=2*r.m+r.p;return{t:`Chi phí trung bình nhỏ nhất bằng ${N(t?v:v+pick([-2,-1,1,2]))} nghìn đồng/sản phẩm.`,why:`f′(x) = 0 ⇔ x = ${r.m}. Lập bảng biến thiên: f đạt giá trị nhỏ nhất tại x = ${r.m}, f(${r.m}) = ${N(v)}.`,grp:'min',ck:()=>{let mn=1e18;for(let x=.05;x<60;x+=.01)mn=Math.min(mn,r.f(x));return Math.abs(mn-v)<.01===t||!t}}},
+  (r,t)=>({t:`Chi phí trung bình nhỏ nhất khi xưởng sản xuất đúng ${N(t?r.m:r.m+pick([1,2,3]))} sản phẩm.`,why:`f′(x) = 0 ⇔ x = ${r.m}; f đạt giá trị nhỏ nhất tại x = ${r.m}.`,grp:'min'}),
+  (r,t)=>({t:`Đồ thị hàm số f(x) có tiệm cận xiên là đường thẳng y = ${t?polyS([1,r.p]):polyS([1,r.p+pick([1,2,3])])}.`,why:`f(x) − (x${r.p?` + ${r.p}`:''}) = ${fr(r.b,'x')} → 0 khi x → +∞ nên tiệm cận xiên là y = ${polyS([1,r.p])}.`})
+ ],
+ VD:[
+  (r,t)=>({t:`Chi phí trung bình không vượt quá ${r.K} nghìn đồng/sản phẩm khi và chỉ khi ${r.r1} ≤ x ≤ ${t?r.r2:r.r2+pick([1,2,3])}.`,why:`f(x) ≤ ${r.K} ⇔ x + ${r.b}/x ≤ ${r.r1+r.r2} ⇔ x<sup>2</sup> − ${r.r1+r.r2}x + ${r.b} ≤ 0 ⇔ ${r.r1} ≤ x ≤ ${r.r2}.`,grp:'cost'}),
+  (r,t)=>{const n=r.r2-r.r1+1;return{t:`Có đúng ${N(t?n:n+pick([-2,-1,1,2]))} giá trị nguyên dương của x để chi phí trung bình không vượt quá ${r.K} nghìn đồng/sản phẩm.`,why:`f(x) ≤ ${r.K} ⇔ ${r.r1} ≤ x ≤ ${r.r2}, có ${r.r2} − ${r.r1} + 1 = ${n} số nguyên.`,grp:'cost'}}
+ ]
+};
+KSreC.NB[3].grp='mono';KSreC.TH[2].grp='mono';KSreC.TH[0].grp='ext';KSreC.TH[1].grp='ext';
+KSreH.TH[1].grp='min';KSreH.TH[2].grp='min';KSreH.VD[0].grp='cost';KSreH.VD[1].grp='cost';
+const KSR_DEF=()=>{if(Math.random()<.6){const r=ksCubicReal();return{c:r,stem:r.stem,pools:KSreC}}const r=ksHomReal();return{c:r,stem:r.stem,pools:KSreH}};
+
+/* ===== Vectơ: DS thực tế (drone, lực) ===== */
+const VTre={
+ NB:[
+  (c,t)=>({t:`Hành trình bay của drone từ A đến B được biểu diễn bởi vectơ ${V('AB')} có tọa độ ${t?P3(...c.AB):P3(...sub3(c.A,c.B))}.`,why:`${V('AB')} = (x<sub>B</sub> − x<sub>A</sub>; y<sub>B</sub> − y<sub>A</sub>; z<sub>B</sub> − z<sub>A</sub>) = ${P3(...c.AB)}.`}),
+  (c,t)=>{const l=len2(c.AB);return{t:`Quãng đường bay thẳng từ A đến B dài ${t?sq(l):sq(l+pick([-3,-2,2,3,5]))} mét.`,why:`AB = |${V('AB')}| = √(${c.AB.map(x=>PR(x)+'²').join(' + ')}) = √${l} = ${sq(l)} (m).`}},
+  (c,t)=>({t:`Trạm điều khiển đặt tại trung điểm M của đoạn AB có tọa độ ${t?P3(...c.M):P3(...add3(c.A,c.B))}.`,why:`M = ${P3(...c.M)} (trung bình cộng từng tọa độ của A và B).`}),
+  (c,t)=>({t:`Trạm trung tâm đặt tại trọng tâm G của tam giác ABC có tọa độ ${t?P3(...c.G):P3(...[0,1,2].map(i=>c.A[i]+c.B[i]+c.C[i]))}.`,why:`G = ${P3(...c.G)} (trung bình cộng tọa độ ba đỉnh).`}),
+  (c,t)=>({t:`Độ lớn của lực gió ${V('F')} bằng ${t?c.lu:c.lu+pick([-1,1,2])} N.`,why:`|${V('F')}| = √(${c.u.map(x=>PR(x)+'²').join(' + ')}) = √${len2(c.u)} = ${c.lu} (N).`})
+ ],
+ TH:[
+  (c,t)=>{const W=dot3(c.u,c.AB);return{t:`Công của lực gió ${V('F')} sinh ra khi drone bay từ A đến B bằng ${N(t?W:W+pick([-6,-4,-2,2,4,6]))} J.`,why:`A = ${V('F')} · ${V('AB')} = ${P3(...c.u)} · ${P3(...c.AB)} = ${N(W)} (J).`,grp:'W'}},
+  (c,t)=>{const D=sub3(add3(c.A,c.C),c.B),Dw=sub3(add3(c.B,c.C),c.A);return{t:`Để ABCD là một hình bình hành thì trạm D phải đặt tại vị trí có tọa độ ${t?P3(...D):P3(...Dw)}.`,why:`ABCD là hình bình hành ⇔ ${V('AD')} = ${V('BC')} ⇒ D = A + ${V('BC')} = ${P3(...D)}.`}},
+  (c,t)=>{const l=len2(sub3(c.Mbc,c.A));return{t:`Gọi M′ là trung điểm của BC. Khoảng cách từ trạm A đến M′ bằng ${t?sq(l):sq(l+pick([-3,-2,-1,1,2,3]))} mét.`,why:`M′ = ${P3(...c.Mbc)}, ${V('AM′')} = ${P3(...sub3(c.Mbc,c.A))} nên AM′ = √${l} = ${sq(l)} (m).`}},
+  (c,t)=>{const W=dot3(c.u,c.AB),tr=W>0?'nhọn':W<0?'tù':'vuông',all=['nhọn','tù','vuông'].filter(x=>x!==tr),x=t?tr:pick(all);return{t:`Góc giữa hướng bay ${V('AB')} và lực gió ${V('F')} là góc ${x}.`,why:`${V('F')} · ${V('AB')} = ${N(W)} ${W>0?'> 0':W<0?'< 0':'= 0'} nên góc giữa hai vectơ là góc ${tr}.`,grp:'W'}}
+ ],
+ VD:[
+  (c,t)=>{const T=ri(2,5),P=add3(c.A,mul3(T,c.v)),Pw=P.map((x,i)=>i===ri(0,2)?x+pick([-2,-1,1,2]):x);const same=Pw.every((x,i)=>x===P[i]);return{t:`Nếu drone xuất phát từ A và bay với vận tốc không đổi ${V('w')} = ${P3(...c.v)} (m/s) thì sau ${T} giây nó ở vị trí có tọa độ ${t||same?P3(...P):P3(...Pw)}.`,why:`Vị trí sau ${T} giây: A + ${T}·${V('w')} = ${P3(...c.A)} + ${P3(...mul3(T,c.v))} = ${P3(...P)}.`,ck:()=>true}},
+  (c,t)=>{const W2=dot3(add3(c.u,c.v),c.AB);return{t:`Nếu drone chịu thêm một lực ${V('F')}<sub>2</sub> = ${P3(...c.v)} (N) thì tổng công của hai lực ${V('F')} và ${V('F')}<sub>2</sub> khi drone bay từ A đến B bằng ${N(t?W2:W2+pick([-6,-4,-2,2,4,6]))} J.`,why:`Tổng công = (${V('F')} + ${V('F')}<sub>2</sub>) · ${V('AB')} = ${P3(...add3(c.u,c.v))} · ${P3(...c.AB)} = ${N(W2)} (J).`}},
+  (c,t)=>{const K=len2(add3(c.u,c.v));return{t:`Hợp lực của ${V('F')} và ${V('F')}<sub>2</sub> = ${P3(...c.v)} (N) có độ lớn bằng ${t?sq(K):sq(K+pick([-3,-2,2,3,5]))} N.`,why:`${V('F')} + ${V('F')}<sub>2</sub> = ${P3(...add3(c.u,c.v))} nên độ lớn bằng √${K} = ${sq(K)} (N).`}}
+ ]
+};
+VTre.TH[0].grp='W';VTre.TH[3].grp='W';
+const VTR_DEF=()=>{const c=vecCtx();return{c,stem:`Trong không gian Oxyz (đơn vị: mét), ba trạm quan sát được đặt tại các vị trí A${P3(...c.A)}, B${P3(...c.B)}, C${P3(...c.C)}. Một chiếc drone bay thẳng từ trạm A đến trạm B, trong lúc bay chịu tác dụng của một lực gió không đổi ${V('F')} = ${P3(...c.u)} (đơn vị: N).`,pools:VTre}};
+
+/* ===== Phần III: Số đặc trưng thực tế ===== */
+SA.TK.TH.length=0;SA.TK.VD=[];
+const tkAsk=(c,what,k)=>`${c.desc} được cho trong bảng sau:${c.table}${what} (kết quả làm tròn đến hàng ${kdTxt(k)}).`;
+SA.TK.TH.push(()=>{const c=tkCtx(),k=kdp();return{t:tkAsk(c,'Hãy xác định khoảng tứ phân vị của mẫu số liệu ghép nhóm trên',k),ans:Number(c.iqr.toFixed(k)),dec:k,why:whyIQR(c,c.lo,c.w,c.cls,k),ck:()=>Math.abs(tkIqrInd(c.f,c.lo,c.w)-c.iqr)<1e-6}});
+SA.TK.TH.push(()=>{const c=tkCtx(),k=kdp();return{t:tkAsk(c,'Tính phương sai của mẫu số liệu ghép nhóm trên',k),ans:Number(c.var.toFixed(k)),dec:k,why:whyVar(c,k),ck:()=>Math.abs(tkVarInd(c.f,c.mid)-c.var)<1e-6}});
+SA.TK.TH.push(()=>{const c=tkCtx(),k=kdp();return{t:tkAsk(c,'Tính độ lệch chuẩn của mẫu số liệu ghép nhóm trên',k),ans:Number(c.sd.toFixed(k)),dec:k,why:whySd(c,k),ck:()=>Math.abs(Math.sqrt(tkVarInd(c.f,c.mid))-c.sd)<1e-6}});
+SA.TK.VD.push(()=>{const c=tk2Ctx(),k=kdp(),d=c.A.sd-c.B.sd;return{t:`${c.desc} được thống kê trong bảng sau:${c.table}Gọi s<sub>A</sub>, s<sub>B</sub> lần lượt là độ lệch chuẩn của mẫu số liệu ghép nhóm của ${c.nA} và ${c.nB}. Để so sánh mức độ đồng đều ta tính Δs = s<sub>A</sub> − s<sub>B</sub>. Tính Δs (kết quả làm tròn đến hàng ${kdTxt(k)}).`,ans:Number(d.toFixed(k)),dec:k,why:`s<sub>A</sub> ≈ ${dc(c.A.sd,3)}, s<sub>B</sub> ≈ ${dc(c.B.sd,3)}. Do đó Δs = s<sub>A</sub> − s<sub>B</sub> ≈ ${dc(d,k)}. (${whySd(c.A,3)})`,ck:()=>Math.abs(Math.sqrt(tkVarInd(c.A.f,c.A.mid))-Math.sqrt(tkVarInd(c.B.f,c.B.mid))-d)<1e-6}});
+SA.TK.VD.push(()=>{const c=tkCtx(TKctxDeg),k=kdp(),v=1.8*c.sd;if(!okR(v,k))throw new Error('okR');
+  return{t:`${c.desc} được cho trong bảng sau:${c.table}Biết công thức đổi từ độ C sang độ F là F = 1,8·C + 32. Tính độ lệch chuẩn của mẫu số liệu nhiệt độ khi đo theo độ F (kết quả làm tròn đến hàng ${kdTxt(k)}).`,ans:Number(v.toFixed(k)),dec:k,why:`Độ lệch chuẩn theo độ C: s ≈ ${dc(c.sd,3)}. Vì F = 1,8·C + 32 nên độ lệch chuẩn theo độ F là 1,8·s ≈ ${dc(v,k)} (phép cộng 32 không làm thay đổi độ phân tán).`,ck:()=>Math.abs(Math.sqrt(tkVarInd(c.f,c.mid.map(x=>1.8*x+32)))-v)<1e-6}});
+const TKUC=[
+ ['Thời gian tập luyện mỗi ngày (đơn vị: phút) của một vận động viên trong thời gian gần đây',[20,30],[10],'phút'],
+ ['Quãng đường đi bộ mỗi ngày (đơn vị: km) của một người trong thời gian gần đây',[0,2],[2,4],'km'],
+ ['Số tiền chi tiêu mỗi ngày (đơn vị: nghìn đồng) của một sinh viên trong thời gian gần đây',[100,200],[20,40],'nghìn đồng'],
+ ['Thời gian học bài mỗi tối (đơn vị: phút) của một học sinh trong thời gian gần đây',[30,40],[20],'phút']
+];
+SA.TK.VD.push(()=>{
+  for(let tr=0;tr<3000;tr++){
+    const [desc,s0s,ws,unit]=pick(TKUC),w=pick(ws),s0=pick(s0s),k=5,lo=[...Array(k)].map((_,i)=>s0+i*w);
+    const f=[...Array(k)].map(()=>ri(2,12)),n=f.reduce((a,b)=>a+b,0);
+    if(![20,25,30,40,50].includes(n))continue;
+    const S=f.reduce((a,x,i)=>a+x*(lo[i]+w/2),0),mean=S/n;
+    if(Math.abs(mean*100-Math.round(mean*100))>1e-9)continue;
+    const st=tkStats(f,lo,w);if(!okR(st.sd,2))continue;
+    const ia=ri(0,k-1);let ib=ri(0,k-1);if(ib===ia)continue;const cells=f.map((x,i)=>i===ia?'x':i===ib?'y':x);
+    return{t:`${desc} được thống kê trong bảng sau (x, y là các số nguyên dương):${tkTbl(lo,w,[['Tần số',cells]])}Biết rằng có tất cả ${n} số liệu được thống kê và giá trị trung bình của mẫu số liệu ghép nhóm là ${dc(mean,2)} ${unit}. Tính độ lệch chuẩn của mẫu số liệu ghép nhóm đó (kết quả làm tròn đến hàng phần trăm).`,
+      ans:Number(st.sd.toFixed(2)),dec:2,
+      why:`Từ tổng số liệu: x + y = ${n - f.reduce((a,v,i)=>a+(i===ia||i===ib?0:v),0)}. Từ số trung bình: ${dc(lo[ia]+w/2,1)}x + ${dc(lo[ib]+w/2,1)}y = ${dc(mean*n-f.reduce((a,v,i)=>a+(i===ia||i===ib?0:v*(lo[i]+w/2)),0),1)}. Giải hệ được x = ${f[ia]}, y = ${f[ib]}. ${whySd(st,2)}`,
+      ck:()=>Math.abs(Math.sqrt(tkVarInd(f,lo.map(x=>x+w/2)))-st.sd)<1e-6&&Math.abs(S/n-mean)<1e-9};
+  }
+  throw new Error('tkUnk');
+});
+
+/* ================= GHÉP ĐỀ THEO NỘI DUNG DỰ KIẾN HK I ================= */
+const TOP={KS:'Khảo sát hàm số và ứng dụng',VT:'Vectơ và hệ trục tọa độ trong không gian',TK:'Số đặc trưng đo mức độ phân tán của mẫu số liệu ghép nhóm'};
+const TOPSHORT={KS:'Hàm số',VT:'Vectơ',TK:'Số đặc trưng'};
+const DSDEF={
+ KSp:()=>{const c=Math.random()<.6?cubicCtx():homCtx();return{c,stem:`Cho hàm số y = f(x) = ${c.str}.`,pools:c.kind==='cubic'?KSdsC:KSdsH}},
+ VTp:()=>{const c=vecCtx();return{c,stem:`Trong không gian Oxyz, cho ba điểm A${P3(...c.A)}, B${P3(...c.B)}, C${P3(...c.C)} và hai vectơ ${V('u')} = ${P3(...c.u)}, ${V('v')} = ${P3(...c.v)}.`,pools:VTds}},
+ KSr:KSR_DEF,VTr:VTR_DEF,
+ TK:()=>{if(Math.random()<.5){const c=tkCtx();return{c,stem:`${c.desc} được cho trong bảng sau:${c.table}`,pools:TKds}}const c=tk2Ctx();return{c,stem:`${c.desc} được thống kê trong bảng sau:${c.table}`,pools:TK2ds}}
+};
+const DS_ORDER={KSp:0,KSr:1,VTp:2,VTr:3,TK:4},DS_TOPIC={KSp:'KS',KSr:'KS',VTp:'VT',VTr:'VT',TK:'TK'};
 function attempt(fn,n=30){let e;for(let i=0;i<n;i++){try{return fn()}catch(x){e=x}}throw e}
 function mcOK(q){return q.opts.length===4&&new Set(q.opts).size===4&&q.ans>=0&&!/NaN|undefined|Infinity/.test(q.opts.join('')+q.t+q.why)}
+const pickN=(a,n)=>shuffle(a.slice()).slice(0,n);
 function genExam(){
   const p1=[],p2=[],p3=[];
-  PLAN1.forEach(([tp,lv,n])=>{
-    let fns;
-    if(tp==='KS'&&lv==='NB')fns=shuffle([pick(MC.KS.GNB),...shuffle(MC.KS.NB).slice(0,n-1)]);
-    else if(tp==='KS'&&lv==='TH')fns=[pick([...MC.KS.TH,...MC.KS.GTH,...MC.KS.GTH])];
-    else fns=shuffle(MC[tp][lv].slice()).slice(0,n);
-    fns.forEach(fn=>{const q=attempt(()=>{const x=build(fn());if(!mcOK(x))throw new Error('mc '+tp+lv);return x});p1.push({kind:'mc',topic:tp,lvl:lv,t:q.t,opts:q.opts,ans:q.ans,why:q.why})});
-  });
-  ['KS','VT','TK','NH'].forEach(tp=>{
-    const d=attempt(()=>DSDEF[tp]());const plan=PLAN2[tp];const need={};plan.forEach(l=>need[l]=(need[l]||0)+1);
+  const addMC=(tp,lv,fn)=>{const q=attempt(()=>{const x=build(fn());if(!mcOK(x))throw new Error('mc '+tp+lv);return x});p1.push({kind:'mc',topic:tp,lvl:lv,t:q.t,opts:q.opts,ans:q.ans,why:q.why})};
+  /* Phần I: 10 câu nhận biết + 2 câu thông hiểu */
+  shuffle([...pickN(MC.KS.GNB,2),...pickN(MC.KS.NB,2)]).forEach(f=>addMC('KS','NB',f));
+  addMC('KS','TH',pick([...MC.KS.TH,...MC.KS.GTH,...MC.KS.GTH]));
+  pickN(MC.VT.NB,4).forEach(f=>addMC('VT','NB',f));
+  pickN(MC.TK.NB,2).forEach(f=>addMC('TK','NB',f));
+  addMC('TK','TH',pick(MC.TK.TH));
+  /* Phần II: 4 câu: 1 thuần túy, 3 thực tế; mỗi câu 1–2 ý NB; đúng 1 ý VD */
+  const kinds=[pick(['KSp','VTp']),'KSr','VTr','TK'].sort((a,b)=>DS_ORDER[a]-DS_ORDER[b]);
+  const nbs=shuffle([2,1,2,1]),vdAt=ri(0,3);
+  kinds.forEach((kd,qi)=>{
+    const d=attempt(()=>DSDEF[kd]());
+    const need={NB:nbs[qi],VD:qi===vdAt?1:0};need.TH=4-need.NB-need.VD;
     let items=[];const usedG=new Set();
-    for(const l of (tp==='NH'?['VD','TH','NB']:['NB','TH','VD'])){
+    for(const l of ['VD','TH','NB']){
       if(!need[l])continue;
-      const chosen=[];const pool=shuffle(d.pools[l]);
+      const chosen=[],pool=shuffle(d.pools[l].slice());
       for(const f of pool){if(chosen.length>=need[l])break;if(f.grp&&usedG.has(f.grp))continue;chosen.push(f);if(f.grp)usedG.add(f.grp)}
       for(const f of pool){if(chosen.length>=need[l])break;if(!chosen.includes(f))chosen.push(f)}
       chosen.forEach(f=>{const tv=Math.random()<.5;const r=attempt(()=>{const x=f(d.c,tv);if(/NaN|undefined|Infinity/.test(x.t+x.why))throw new Error('ds');return x});items.push({lvl:l,t:r.t,v:tv,why:r.why,ck:r.ck})});
     }
-    items=shuffle(items);
-    p2.push({kind:'ds',topic:tp,stem:d.stem,items});
+    p2.push({kind:'ds',topic:DS_TOPIC[kd],stem:d.stem,items:shuffle(items)});
   });
-  PLAN3.forEach(([tp,lv])=>{const f=pick(SA[tp][lv]);const q=attempt(()=>{const x=f();if(/NaN|undefined|Infinity/.test(x.t+x.why)||!isFinite(x.ans))throw new Error('sa');return x});p3.push({kind:'sa',topic:tp,lvl:lv,t:q.t,ans:q.ans,dec:q.dec,why:q.why,ck:q.ck})});
+  /* Phần III: toàn bộ thực tế; 3 câu thông hiểu rồi 3 câu vận dụng */
+  [['KS','TH'],['VT','TH'],['TK','TH'],['KS','VD'],['VT','VD'],['TK','VD']].forEach(([tp,lv])=>{const f=pick(SA[tp][lv]);const q=attempt(()=>{const x=f();if(/NaN|undefined|Infinity/.test(x.t+x.why)||!isFinite(x.ans))throw new Error('sa');return x});p3.push({kind:'sa',topic:tp,lvl:lv,t:q.t,ans:q.ans,dec:q.dec,why:q.why,ck:q.ck})});
   return{p1,p2,p3};
 }
+
+/* ===== Bổ sung từ bộ đề tham khảo ===== */
+/* Phần I – Hàm số */
+MC.KS.NB.push(()=>{const p=ri(-3,3),q=nz(-3,3);if(p===q)throw new Error('pq');
+  const fx=`(x ${p<0?'+':'−'} ${Math.abs(p)||0})<sup>2</sup>(${N(q)} − x)`.replace('(x − 0)','x');
+  return{t:`Cho hàm số y = f(x) có đạo hàm f′(x) = ${p===0?'x<sup>2</sup>':`(x ${p<0?'+':'−'} ${Math.abs(p)})<sup>2</sup>`}(${N(q)} − x) với mọi x ∈ ℝ. Hàm số đã cho đồng biến trên khoảng nào dưới đây?`,correct:iv(NI,q),wrongs:[iv(q,PI),iv(p,PI),iv(-q,PI),iv(NI,-q-1)].filter(x=>x!==iv(NI,q)),pad:()=>iv(ri(-6,-1),ri(0,6)),
+   why:`Vì ${p===0?'x<sup>2</sup>':`(x ${p<0?'+':'−'} ${Math.abs(p)})<sup>2</sup>`} ≥ 0 (bằng 0 tại một điểm duy nhất) nên dấu của f′(x) là dấu của (${N(q)} − x): f′(x) > 0 khi x < ${N(q)}. Vậy hàm số đồng biến trên ${iv(NI,q)}.`}});
+MC.KS.NB.push(()=>{const j=ri(20,60),k=6*j;return{t:`Một doanh nghiệp dự kiến lợi nhuận khi sản xuất x sản phẩm (0 ≤ x ≤ ${k}) được cho bởi hàm số y = −x<sup>3</sup> + ${k}x<sup>2</sup> (đơn vị: nghìn đồng). Doanh nghiệp cần sản xuất bao nhiêu sản phẩm để lợi nhuận cao nhất?`,correct:''+4*j,wrongs:[''+2*j,''+3*j,''+5*j,''+k],pad:()=>''+ri(10,300),why:`y′ = −3x<sup>2</sup> + ${2*k}x = 0 ⇔ x = 0 hoặc x = ${4*j}. Lập bảng biến thiên trên [0; ${k}]: lợi nhuận lớn nhất khi x = ${4*j}.`}});
+/* Phần I – Vectơ: hình lập phương, hình hộp */
+const CUBE={A:[0,0,0],B:[1,0,0],C:[1,1,0],D:[0,1,0],E:[0,0,1],F:[1,0,1],G:[1,1,1],H:[0,1,1]};
+MC.VT.NB.push(()=>{const names=Object.keys(CUBE),vs=[];for(const a of names)for(const b of names)if(a!==b){const v=sub3(CUBE[b],CUBE[a]);if(len2(v)<=2)vs.push([a+b,v])}
+  for(let tr=0;tr<200;tr++){const [n1,v1]=pick(vs),[n2,v2]=pick(vs);if(n1===n2)continue;const cs=dot3(v1,v2)/Math.sqrt(len2(v1)*len2(v2)),ang=Math.round(Math.acos(cs)*180/Math.PI*1e6)/1e6;
+    if(![0,45,60,90,120,135,180].includes(Math.round(ang))||Math.abs(ang-Math.round(ang))>1e-6)continue;
+    const a=Math.round(ang),ws=[0,45,60,90,120,135,180].filter(x=>x!==a);
+    return{t:`Cho hình lập phương ABCD.EFGH. Tính góc giữa cặp vectơ ${V(n1)} và ${V(n2)}.`,correct:a+'°',wrongs:ws.map(x=>x+'°'),pad:()=>ri(10,170)+'°',why:`Đặt hệ trục sao cho A(0; 0; 0), B(1; 0; 0), D(0; 1; 0), E(0; 0; 1). Khi đó ${V(n1)} = ${P3(...v1)}, ${V(n2)} = ${P3(...v2)}, cos = ${fr(N(dot3(v1,v2)),`${sq(len2(v1))}·${sq(len2(v2))}`)} = ${frS(Math.round(cs*Math.sqrt(2)*1e6)/1e6===Math.round(cs*Math.sqrt(2))?Math.round(cs*Math.sqrt(2)):0,1)==='0'&&false?'':dc(cs,4)}. Vậy góc bằng ${a}°.`}}
+  throw new Error('cube')});
+MC.VT.NB.push(()=>{const P=[['AB','AD','AC'],['AB','AA′','AB′'],['AD','AA′','AD′']],[x,y,z]=pick(P),w=shuffle(['AC','AB′','AD′','AC′','BC′','BD′','A′C','CD′'].filter(s=>s!==z));
+  return{t:`Cho hình hộp ABCD.A′B′C′D′. Khi đó ${V(x)} + ${V(y)} bằng:`,correct:V(z),wrongs:w.map(V),pad:()=>V('BD′'),why:`${V(x)} + ${V(y)} = ${V(z)} (quy tắc hình bình hành cho mặt của hình hộp).`}});
+/* Phần II – ý bổ sung */
+KSdsH.NB.push((c,t)=>({t:`Hàm số đã cho ${t?'không có điểm cực trị':'có đúng một điểm cực trị'}.`,why:`y′ = ${fr(N(c.D),'(x '+(c.d<0?'−':'+')+' '+Math.abs(c.d)+')<sup>2</sup>')} không đổi dấu và không bằng 0 trên tập xác định nên hàm số không có cực trị.`}));
+VTds.VD.push((c,t)=>{const idx=[0,1,2].filter(i=>c.AB[i]!==0);if(!idx.length)throw new Error('ab');const i=pick(idx),pl=['(Oyz)','(Oxz)','(Oxy)'][i],r=R(-c.A[i],c.AB[i]);
+  const M=[0,1,2].map(j=>R(c.A[j]*r[1]+c.AB[j]*r[0],r[1])),Mw=[0,1,2].map(j=>j===i?[0,1]:R(c.A[j]*r[1]-c.AB[j]*r[0],r[1]));
+  const f=m=>`(${m.map(z=>frS(z[0],z[1])).join('; ')})`;
+  return{t:`Đường thẳng AB cắt mặt phẳng ${pl} tại điểm ${t?f(M):f(Mw)}.`,why:`Điểm M thuộc AB nên M = A + t·${V('AB')}. M thuộc ${pl} ⇔ ${['x','y','z'][i]}<sub>M</sub> = 0 ⇔ ${N(c.A[i])} + t·${PR(c.AB[i])} = 0 ⇔ t = ${frS(r[0],r[1])}. Suy ra M = ${f(M)}.`,grp:'cut'}});
+/* Phần III bổ sung */
+SA.VT.TH.push(()=>{for(let tr=0;tr<500;tr++){const A=[ri(-4,4),ri(-4,4),ri(-4,4)],B=[ri(-4,4),ri(-4,4),ri(-4,4)],C=[ri(-4,4),ri(-4,4),ri(-4,4)];
+  const M=[0,1,2].map(i=>(B[i]+C[i])/2),d=Math.sqrt(len2(sub3(M,A)));if(!okR(d,2)||d<1)continue;
+  return{t:`Trong hệ tọa độ Oxyz (đơn vị: km), ba trạm phát sóng được đặt tại A${P3(...A)}, B${P3(...B)}, C${P3(...C)}. Người ta cần kéo một đường cáp từ trạm A đến trung điểm M của đoạn thẳng nối hai trạm B và C. Tính độ dài đường cáp đó (đơn vị: km, kết quả làm tròn đến hàng phần trăm).`,ans:Number(d.toFixed(2)),dec:2,why:`M là trung điểm của BC nên M = (${M.map(x=>dc(x,1)).join('; ')}). ${V('AM')} = (${sub3(M,A).map(x=>dc(x,1)).join('; ')}), AM = √${dc(len2(sub3(M,A)),2)} ≈ ${dc(d,2)} (km).`,ck:()=>Math.abs(Math.hypot(M[0]-A[0],M[1]-A[1],M[2]-A[2])-d)<1e-9}}
+  throw new Error('tt')});
+SA.VT.VD.push(()=>{for(let tr=0;tr<500;tr++){const a=ri(2,4),n=ri(3,5),e=4*n,f=ri(8,14),v=pick([.5,.8,1.2,1.5]);
+  const L=Math.sqrt(2*e*e+(f-a)**2)*10,s=L/v;if(!okR(s,0)||f===a)continue;
+  return{t:`Tại một khu du lịch, người ta thiết kế hệ thống cáp treo đi từ ngọn đồi A sang ngọn đồi E với tốc độ không đổi ${dc(v,1)} m/s. Trên bản thiết kế, hai ngọn đồi được đặt trong hệ trục tọa độ Oxyz với đơn vị trên mỗi trục là 10 m, mặt đất là mặt phẳng (Oxy), A(0; 0; ${a}) và E(${e}; ${e}; ${f}). Hỏi toa cáp treo cần bao nhiêu giây để đi từ A đến E (làm tròn đến đơn vị giây)?`,ans:Math.round(s),dec:0,why:`${V('AE')} = ${P3(e,e,f-a)}, AE = √(${e}<sup>2</sup> + ${e}<sup>2</sup> + ${f-a}<sup>2</sup>) = √${2*e*e+(f-a)**2} (đơn vị 10 m) nên độ dài thực là ${dc(L,1)} m. Thời gian = ${dc(L,1)} : ${dc(v,1)} ≈ ${Math.round(s)} giây.`,ck:()=>Math.abs(Math.hypot(e,e,f-a)*10/v-s)<1e-9}}
+  throw new Error('cap')});
+SA.KS.VD.push(()=>{const lam=ri(1,3),Q=ri(3,12),C0=ri(2,9)*10,ans=3*lam*Q+C0,cl=lam**3;
+  return{t:`Một doanh nghiệp sản xuất có hàm sản xuất Q = ∛(K<sup>2</sup>·L), trong đó K, L lần lượt là số đơn vị vốn và số đơn vị lao động doanh nghiệp thuê, Q là số sản phẩm làm ra. Giá thuê một đơn vị vốn là 2, giá thuê một đơn vị lao động là ${cl} (đơn vị: trăm USD) và chi phí cố định là ${C0} (trăm USD). Doanh nghiệp dự định sản xuất ${Q} sản phẩm. Hỏi tổng chi phí tối thiểu doanh nghiệp phải chi là bao nhiêu trăm USD?`,ans,dec:0,
+   why:`Q = ∛(K<sup>2</sup>L) ⇒ L = ${Q**3}/K<sup>2</sup>. Tổng chi phí F(K) = 2K + ${cl}·${Q**3}/K<sup>2</sup> + ${C0}. F′(K) = 2 − ${2*cl*Q**3}/K<sup>3</sup> = 0 ⇔ K = ${lam*Q}. Lập bảng biến thiên: F nhỏ nhất khi K = ${lam*Q}, F = ${2*lam*Q} + ${lam*Q} + ${C0} = ${ans}.`,
+   ck:()=>{let mn=1e18;for(let K=.05;K<400;K+=.001)mn=Math.min(mn,2*K+cl*Q**3/(K*K)+C0);return Math.abs(mn-ans)<.01}}});
 
 const $=s=>document.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -902,23 +1204,11 @@ function flushQueue(){const q=store.get(QKEY,[]);if(!q.length||!SHEET_URL)return
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&AID&&!graded&&!$('#exam').hidden)LEFT++});
 let EX=null,AN=null,deadline=0,timer=null,timed=true,graded=false;
 const LV=['NB','TH','VD'];
-const TOPS=['KS','VT','TK','NH'];
+const TOPS=['KS','VT','TK'];
 const DSP=[0,.1,.25,.5,1];
 const fmt=x=>String(Number(x.toFixed(2))).replace('.',',');
 const show=id=>{['home','exam','result'].forEach(s=>$('#'+s).hidden=s!==id);window.scrollTo(0,0)};
 
-/* ----- ma trận (hiển thị ở trang đầu) ----- */
-function renderMatrix(){
-  const cnt={1:{},2:{},3:{}};TOPS.forEach(t=>{cnt[1][t]={NB:0,TH:0,VD:0};cnt[2][t]={NB:0,TH:0,VD:0};cnt[3][t]={NB:0,TH:0,VD:0}});
-  PLAN1.forEach(([t,l,n])=>cnt[1][t][l]+=n);
-  TOPS.forEach(t=>PLAN2[t].forEach(l=>cnt[2][t][l]++));
-  PLAN3.forEach(([t,l])=>cnt[3][t][l]++);
-  const names={1:'I. Trắc nghiệm 4 đáp án (3 điểm)',2:'II. Trắc nghiệm đúng sai (4 điểm)',3:'III. Trả lời ngắn (3 điểm)'};
-  $('#matrix').innerHTML=[1,2,3].map(p=>{
-    const tot={NB:0,TH:0,VD:0};
-    const rows=TOPS.map(t=>{const r=cnt[p][t];LV.forEach(l=>tot[l]+=r[l]);const s=r.NB+r.TH+r.VD;return `<tr><td>${TOPSHORT[t]}</td>${LV.map(l=>`<td>${r[l]||''}</td>`).join('')}<td><b>${s}</b></td></tr>`}).join('');
-    return `<div class="mxw"><h3>${names[p]}</h3><table class="mx"><thead><tr><th>Nội dung</th><th>NB</th><th>TH</th><th>VD</th><th>Tổng</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Tổng</td>${LV.map(l=>`<td>${tot[l]||''}</td>`).join('')}<td>${tot.NB+tot.TH+tot.VD}</td></tr></tfoot></table></div>`}).join('');
-}
 function renderHist(){
   const h=store.get(HKEY,[]);$('#histBox').hidden=!h.length;
   $('#hist').innerHTML=h.map(x=>`<div><span>${x.d}</span><span>Điểm <b>${fmt(x.s)}</b>/10 (I: ${fmt(x.a)} · II: ${fmt(x.b)} · III: ${fmt(x.c)})</span></div>`).join('');
